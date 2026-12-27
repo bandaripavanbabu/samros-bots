@@ -132,3 +132,21 @@ html{overflow-x:clip}.hero:before{inset:-130px -6vw 0}.hero h1{font-weight:530}.
 #parade samros-agent{display:block;width:100%;aspect-ratio:1}
 @media(max-width:900px){#parade{grid-template-columns:repeat(7,1fr)}.hero{min-height:auto}.cast{padding-top:22px}.cast .tools{gap:12px}.moves button{padding:6px 10px}.orb samros-agent{max-width:112%;inset:-6%;height:112%}}
 @media(max-width:520px){#parade{grid-template-columns:repeat(5,1fr)}.moves button{font-size:11px;padding:6px 8px}}
+
+/* Screen print layers stay separate from the characters and interactive controls. */
+.brandmark{width:35px;height:26px;object-fit:contain}
+[data-theme=dark] .brandmark{content:url(symbol.svg)}
+body:after{content:"";position:fixed;inset:0;background:url(dust.svg);opacity:.17;pointer-events:none;z-index:50;mix-blend-mode:multiply}
+[data-theme=dark] body:after{mix-blend-mode:screen;opacity:.10}
+.press{position:absolute;inset:0 -6vw;pointer-events:none;z-index:-1;overflow:hidden}
+.gridlines,.screenprint{position:absolute;inset:-60px;background:linear-gradient(90deg,var(--ink) 1px,transparent 1px),linear-gradient(var(--ink) 1px,transparent 1px);background-size:44px 44px;opacity:.075;mask-image:linear-gradient(115deg,#000,transparent 38%,#000 80%);animation:feed 24s linear infinite}
+.screenprint{inset:1% -9% 7% 42%;background:radial-gradient(var(--ink) 1.2px,transparent 1.5px) 0 0/6px 6px;mask-image:radial-gradient(ellipse,#000 12%,transparent 70%);opacity:.32;transform:rotate(-14deg);animation:none}
+.seal{position:absolute;top:11%;left:54%;font:clamp(58px,7vw,110px)/1 system-ui;color:#ff6341;animation:spinprint 22s linear infinite}
+.proof{font:600 11px var(--font-mono);position:absolute;bottom:10%;right:7%;padding:7px 17px;transform:rotate(-6deg);color:#171527;background:#c6b4ff;clip-path:polygon(1% 5%,99% 0,97% 23%,100% 48%,98% 100%,0 94%,2% 64%,0 50%)}
+.swash{position:relative;isolation:isolate}
+.swash:before{content:"";position:absolute;inset:68% -3% 8% -1%;transform:rotate(-4deg);background:#d0fa53;clip-path:polygon(1% 17%,96% 0,94% 18%,100% 23%,93% 40%,98% 60%,84% 60%,99% 70%,4% 98%,9% 82%,0 72%,3% 50%);z-index:-1}
+[data-theme=dark] .swash:before{background:#5142ae}
+@keyframes feed{to{background-position:44px 44px}}
+@keyframes spinprint{to{transform:rotate(360deg)}}
+@media(max-width:790px){.screenprint{inset:44% -20% 0}.seal{top:51%;left:9%;font-size:54px}.proof{bottom:7%;right:4%;font-size:8px}.brandmark{width:28px}}
+@media(prefers-reduced-motion:reduce){.seal,.gridlines{animation:none}}
