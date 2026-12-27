@@ -4,7 +4,14 @@
 <title>SAMROS — Your creative crew, on your computer</title>
 <meta name="description" content="Talk to Sam and put 14 open-source creative agents to work on your own computer. Plan edits, draft captions and build your next release.">
 <link rel="stylesheet" href="bots/tokens.css"><link rel="stylesheet" href="bots/style.css">
-<script defer src="bots/cast.js"></script><script defer src="bots/app.js"></script></head>
+<script defer src="bots/cast.js"></script><script defer src="bots/app.js"></script><style>
+body:after{content:none}
+.paper{position:fixed;inset:0;opacity:.17;pointer-events:none;z-index:50;mix-blend-mode:multiply}
+[data-theme=dark] .paper{mix-blend-mode:screen;opacity:.10}
+[data-theme=dark] .brandmark{content:normal}
+[data-theme=dark] .brandmark stop:first-child{stop-color:#d8c3ff}
+[data-theme=dark] .brandmark stop:last-child{stop-color:#f3edff}
+</style></head>
 <body>
 <svg class="paper" aria-hidden="true" width="100%" height="100%"><defs><filter id="dust"><feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><pattern id="paper" width="180" height="180" patternUnits="userSpaceOnUse"><rect width="180" height="180" filter="url(#dust)" opacity=".86"/></pattern></defs><rect width="100%" height="100%" fill="url(#paper)"/></svg>
 <header><a class="logo" href="#"><svg aria-hidden="true" class="brandmark" xmlns="http://www.w3.org/2000/svg" width="232" height="164" viewBox="0 0 232 164"><title>Grrape - symbol - Violet After Hours / light</title><defs><linearGradient id="brand-blend" x1="25%" y1="0" x2="58%" y2="0"><stop stop-color="#6937D3"/><stop offset="1" stop-color="#24123D"/></linearGradient></defs><path d="M12 40H64C96 40 80 0 112 0H220C226.627 0 232 5.373 232 12V32C232 38.627 226.627 44 220 44H112C80 44 96 84 64 84H12C5.373 84 0 78.627 0 72V52C0 45.373 5.373 40 12 40Z M12 120H64C96 120 80 80 112 80H220C226.627 80 232 85.373 232 92V112C232 118.627 226.627 124 220 124H112C80 124 96 164 64 164H12C5.373 164 0 158.627 0 152V132C0 125.373 5.373 120 12 120Z" fill="url(#brand-blend)"/></svg>samros</a>
