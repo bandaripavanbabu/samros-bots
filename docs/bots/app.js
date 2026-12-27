@@ -100,6 +100,7 @@ function bubble(text,mine=false){
 }
 function choose(key){
   active=key;
+  byId('follow').checked=false;
   byId('assign').value=key;
   byId('who').textContent=library[key].name;
   for(const item of byId('people').children)item.setAttribute('aria-pressed',item.dataset.key===key);
@@ -108,9 +109,10 @@ function choose(key){
 function draw(){
   const area=byId('log'), tasks=byId('tasks');
   area.replaceChildren();tasks.replaceChildren();
-  const history=jobs.filter(j=>j.role===active&&j.source==='web'&&j.chat);
+  const history=jobs.filter(j=>j.role===active&&j.source==='web'&&j.chat!==0);
   if(!history.length)bubble(active==='sam'?'Hey, I’m Sam. What are we making today?':'I’m '+library[active].name+'. '+library[active].task);
   for(const j of history.reverse()){
+    if(j.chat===2)create('small','NEW BRIEF',area);
     bubble(j.brief,true);bubble(j.result|| (j.state==='running'?'Working…':'Queued…'));
   }
   area.scrollTop=area.scrollHeight;
@@ -118,7 +120,7 @@ function draw(){
   for(const j of jobs){
     const el=create('button',library[j.role].name+' · '+j.state+' · '+j.brief.slice(0,38),tasks);
     el.onclick=()=>{
-      if(j.chat&&j.source==='web'){choose(j.role);byId('log').scrollTop=byId('log').scrollHeight;}
+      if(j.chat!==0&&j.source==='web'){choose(j.role);byId('log').scrollTop=byId('log').scrollHeight;}
       else {openRole(j.role);modalId=j.id;byId('brief').value=j.brief;byId('answer').textContent=j.result||j.state;}
     };
     if(j.id===modalId)byId('answer').textContent=j.result||j.state;
@@ -159,7 +161,7 @@ byId('compose').onsubmit=async e=>{
     if(!running){
       await navigator.clipboard.writeText(library[active].task+'\n'+library[active].method+'\n'+brief);
       bubble('Brief copied. Paste it into your AI or install the local app for live replies.');
-    }else{await post('/jobs',{brief,role:active,chat:true});await refresh();}
+    }else{await post('/jobs',{brief,role:active,chat:true,fresh:!byId('follow').checked});await refresh();}
     byId('input').value='';
   }catch{bubble('Could not send this message. Your text is still in the composer.');}
   finally{byId('send').disabled=false;}
@@ -200,7 +202,7 @@ fetch('bots/roles.json').then(r=>r.json()).then(async roles=>{
   render();choose('sam');
   if(local){
     privateGuides=await (await fetch('/local-model')).json();
-    running=true;byId('run').hidden=false;byId('run').textContent='Assign task';
+    running=true;byId('chain').hidden=false;byId('run').hidden=false;byId('run').textContent='Assign task';
     byId('mode').textContent='Local AI';
     byId('hint').textContent='AI drafts · Check against your source. History stays on this PC.';
     await refresh();setInterval(refresh,1700);

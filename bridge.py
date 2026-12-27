@@ -25,7 +25,7 @@ def accept(platform: str, sender: str, expected: str, event: str, text: str) -> 
     else:
         role = 'sam'
     source = platform+'-'+hashlib.sha256(expected.encode()).hexdigest()[:12]
-    return submit(role,text[:5000],source,event)
+    return submit(role,text[:5000],source,event,chat=False)
 
 
 def wait_for(jid: str) -> str:

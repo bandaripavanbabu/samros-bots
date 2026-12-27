@@ -28,7 +28,7 @@
 <div class="room"><div class="bar"><strong id="who">Sam</strong><span id="status">Example conversation</span><button id="clear">Clear</button></div>
 <div id="log" role="log" aria-live="polite"></div>
 <div id="starters"><button>Plan a podcast launch</button><button>Find a hook</button><button>Write captions</button></div>
-<form id="compose"><textarea id="input" maxlength="5000" aria-label="Message or task" placeholder="Ask Sam or assign a task…" required></textarea>
+<form id="compose"><label id="chain" hidden><input type="checkbox" id="follow"> Include previous chat with this agent</label><textarea id="input" maxlength="5000" aria-label="Message or task" placeholder="Ask Sam or assign a task…" required></textarea>
 <div class="bar"><select id="assign" aria-label="Assign to agent"></select><button id="send" class="pill">Send ↑</button></div></form>
 <div id="hint">Try a sample brief or <a href="#setup">install the local app</a> for AI replies.</div></div>
 <div class="jobs"><strong>Task history</strong><p id="empty">Your assigned work will appear here.</p><div id="tasks"></div></div></div></section>

@@ -116,3 +116,6 @@ dialog h2{font-size:42px}
 @media(max-width:760px){.hero{grid-template-columns:1fr;padding:36px 0 76px;gap:12px}.copy p{font-size:16px;margin:15px 0 20px}.orb{max-width:460px;justify-self:center}.next{left:-2%}.last{right:0}.first{right:5%}.desk{display:block}.desk aside{display:none}.desk>*{padding:15px}.room{height:595px}#status{max-width:48%}.baseline span:last-child{display:none}h1{font-size:clamp(54px,14vw,84px)}.logo{font-size:23px}header{padding:18px 0}header nav{gap:12px}.pill{padding:12px 15px;font-size:14px}.actions{gap:12px;font-size:14px}.block,#library,#setup{padding:50px 0}.moon{font-size:12px;padding:6px 10px 6px 6px}#cards{grid-template-columns:1fr}#starters{gap:4px}.actions .pill span{padding-left:8px}.end{gap:6px}small{font-size:11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 html{overflow-x:clip}.hero:before{inset:-130px -6vw 0}.hero h1{font-weight:530}.hero .copy{min-width:0}
+
+#chain{font-size:13px;color:var(--ink-2)}#follow{accent-color:var(--accent-line)}
+#log small{display:block;font-size:10px}

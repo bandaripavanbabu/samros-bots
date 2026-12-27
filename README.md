@@ -11,9 +11,9 @@ Install [Python 3.10+](https://www.python.org/downloads/) and [Ollama](https://o
     ollama pull qwen3:4b
     python3 serve.py
 
-On Windows use py instead of python3. Open http://127.0.0.1:8765/ and talk to Sam or choose a specialist. To create a standalone assignment, select a bot in the directory and choose Assign task. You may close the browser while the local server is running. Your PC must stay awake. Stop with Ctrl+C. Incomplete local drafts resume after restart.
+On Windows use py instead of python3. After installing the prerequisites, you can also open Start.command on macOS or Start.cmd on Windows. Open http://127.0.0.1:8765/ and talk to Sam or choose a specialist. To create a standalone assignment, select a bot in the directory and choose Assign task. You may close the browser while the local server is running. Your PC must stay awake. Stop with Ctrl+C. Incomplete local drafts resume after restart.
 
-Use a private OS account. Jobs and replies are stored unencrypted in ~/.samros/jobs.sqlite. The last three completed chat turns for that role and channel can inform a reply. Clear the selected agent’s web history between clients. To remove all history stop services and remove the database. Saved browser style preferences are separate. Never submit secrets. Use local models only. Check AI drafts for mistakes.
+Use a private OS account. Jobs and replies are stored unencrypted in ~/.samros/jobs.sqlite. Each message starts a fresh brief by default. Enable previous chat to include up to three completed turns for the selected agent, back to the most recent fresh brief. Phone tasks are independent. Clear the selected agent’s web history between clients. To remove all history stop services and remove the database. Saved browser style preferences are separate. Never submit secrets. Use local models only. Check AI drafts for mistakes.
 
 ## Phone bridges
 
