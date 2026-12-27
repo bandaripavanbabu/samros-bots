@@ -2,9 +2,9 @@
 <html lang="en" data-theme="light"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SAMROS — Your creative crew, on your computer</title>
-<meta name="description" content="Talk to Sam and put 16 open-source creative agents to work on your own computer. Plan edits, draft captions and build your next release.">
+<meta name="description" content="Talk to Sam and put 14 open-source creative agents to work on your own computer. Plan edits, draft captions and build your next release.">
 <link rel="stylesheet" href="bots/tokens.css"><link rel="stylesheet" href="bots/style.css">
-<script defer src="bots/sphere.js"></script><script defer src="bots/app.js"></script></head>
+<script defer src="bots/cast.js"></script><script defer src="bots/app.js"></script></head>
 <body>
 <header><a class="logo" href="#"><span class="mark">••</span>samros</a>
 <nav><a href="#studio">Workspace</a><a href="#library">Agents</a><a href="#connect">Connect</a></nav>
@@ -12,9 +12,9 @@
 <main>
 <section class="hero">
 <div class="copy"><small><b class="dot"></b> OPEN SOURCE &nbsp; / &nbsp; BUILT FOR CREATORS</small>
-<h1>Meet Sam.<br><i>Cue the crew.</i></h1>
-<p>One conversation. Sixteen creative agents. Go from a messy transcript to a cut list, captions and a launch plan on your own computer.</p>
-<div class="actions"><a class="pill" href="#studio">Talk to Sam <span>↗</span></a><a class="link" href="#library">Explore agents ↓</a></div></div>
+<h1>Hey, Sam.<br><i>Let’s create.</i></h1>
+<p>Sam leads a team of 14. Plan a series, shape the edit and manage your channels from a private desktop workspace.</p>
+<div class="actions"><a class="pill" href="#studio">Try the demo <span>↗</span></a><a class="link" href="#library">Explore agents ↓</a></div></div>
 <div class="orb"><div class="orbit"></div><div class="orbit second"></div>
 <canvas id="sphere" aria-label="Sam, an interactive three-dimensional particle character"></canvas>
 <button class="moon first" data-agent="echo"><b>≋</b> Echo <em>Captions</em></button>
@@ -22,6 +22,8 @@
 <button class="moon last" data-agent="pax"><b>↗</b> Pax <em>Analytics</em></button>
 <span class="caption">01 / SAM &nbsp; • &nbsp; PRODUCER</span></div>
 <div class="baseline"><span>01 &nbsp; / &nbsp; THE CREW</span><a href="#studio">Scroll to direct ↓</a><span>LOCAL AI &nbsp; • &nbsp; MIT</span></div></section>
+<section class="cast"><div class="tools"><div><small>THE CAST &nbsp; / &nbsp; 14</small><p id="preview" aria-live="polite">Select an agent to see them work.</p></div>
+<div class="moves"><button id="wake">Wake Sam</button><button data-move="listening">Listen</button><button data-move="thinking">Think</button><button data-move="working">Work</button><button data-move="celebrate">Celebrate</button></div></div><div id="parade"></div></section>
 <section id="studio" class="block">
 <small>02 &nbsp; / &nbsp; THE WORKSPACE</small><h2>Give Sam <i>the brief.</i></h2>
 <div class="desk"><aside><strong>Workspace</strong><p id="mode">Interactive demo</p><div id="people"></div></aside>
@@ -43,10 +45,10 @@
 <details><summary>WhatsApp <span>＋</span></summary><p>Requires a WhatsApp Business Cloud API number, a Meta app and a public HTTPS webhook for the separate bridge. Keep the workspace private.</p><a href="https://developers.facebook.com/apps/">Meta setup ↗</a></details>
 </div><a class="link" href="https://github.com/bandaripavanbabu/samros-bots#phone-bridges">Bridge instructions ↗</a></section>
 <section id="setup" class="block"><small>05 &nbsp; / &nbsp; INSTALL</small><h2>Bring the team <i>home.</i></h2>
-<p>Install Python 3.10+ and <a href="https://ollama.com/">Ollama</a>. Extract the app, then run these commands inside its folder.</p>
+<p>For the Apple Silicon Mac beta, install Python 3.10+ and <a href="https://ollama.com/">Ollama</a>. Run the first command, then open SAMROS.app. The beta is ad hoc signed and unnotarized. To run from source, extract the source ZIP and run both commands in its folder.</p>
 <pre>ollama pull qwen3:4b
-python3 serve.py</pre><p>Open http://127.0.0.1:8765 in your browser. Model downloads require disk space. Messaging providers may charge for use.</p>
-<div class="actions"><a class="pill" href="https://github.com/bandaripavanbabu/samros-bots/archive/refs/heads/main.zip">Download app ↓</a>
+python3 launch.py</pre><p>Open http://127.0.0.1:8765/desktop.html in your browser. Model downloads require disk space. Messaging providers may charge for use.</p>
+<div class="actions"><a class="pill" href="https://github.com/bandaripavanbabu/samros-bots/releases/download/v0.2.0/SAMROS-Mac.zip">Mac beta ↓</a><a href="https://github.com/bandaripavanbabu/samros-bots/archive/refs/heads/main.zip">Source ↓</a>
 <a href="bots/samros.zip" download>All skills ↓</a><a href="bots/SHA256SUMS">Checksums</a></div></section>
 </main><footer class="end">SAMROS / Open source <a href="#">Back to top ↑</a></footer>
 <dialog><form method="dialog"><button aria-label="Close">×</button></form>

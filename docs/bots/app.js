@@ -40,6 +40,7 @@ function render() {
     const card = create('article', '', cards);
     const avatar = create('span', ['◉◉','•ᴗ•','▮▮','◡◡','+ +','◔◔','^ ^','°ᴗ°','◉–','* *','◎◎','› ‹','- -','↗↗','• •','◈◈'][i], card);
     avatar.className = 'avatar';
+    avatar.dataset.agentId=key;    if(window.SamrosAgents) avatar.replaceWith(actor(key));
     avatar.setAttribute('aria-hidden', 'true');
     create('small', String(i + 1).padStart(2,'0') + ' / ' + role.category.toUpperCase(), card);
     create('h3', role.name, card);
@@ -90,7 +91,7 @@ byId('copy').onclick = async () => {
 const local = location.origin === 'http://127.0.0.1:8765';
 const examples = [
   ['sam','Start with the strongest answer. Ask Kito for three complete moments, then have Rhea build a vertical cut list. Send the approved edit to Echo for captions.'],
-  ['kito','“We expected 24 hours. The battery lasted 40.” Open on the contrast, then include how the battery was tested.'],
+  ['kiro','“We expected 24 hours. The battery lasted 40.” Open on the contrast, then include how the battery was tested.'],
   ['echo','We expected 24 hours.\n\nThe battery lasted 40.\n\nKeep both figures visible long enough to compare.']
 ];
 let jobs=[], active='sam', running=false, modalId, signature;

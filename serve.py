@@ -1,5 +1,10 @@
 """Loopback-only workspace. Jobs run serially and survive navigation and restarts."""
 import json
+import runtime
+import control
+import hashlib
+import subprocess
+import urllib.request
 import os
 import sqlite3
 import threading
@@ -12,7 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT/'docs'
-HOST = '127.0.0.1:8765'
+PORT=int(os.environ.get('SAMROS_PORT','8765'))
+HOST='127.0.0.1:'+str(PORT)
 HOME = Path.home()/'.samros'
 HOME.mkdir(mode=0o700, exist_ok=True)
 DB = HOME/'jobs.sqlite'
@@ -72,6 +78,8 @@ def generate(job: dict) -> str:
                    options={'num_predict':1600,'num_ctx':16384,'temperature':0.3},
                    messages=[{'role':'system','content':system},*turns,
                              {'role':'user','content':brief+('\nOptional reference data\n'+context if context else '')}])
+    if job.get('engine')=='hermes':
+        return runtime.draft(payload)
     conn = HTTPConnection('127.0.0.1',11434,timeout=240)
     try:
         conn.request('POST','/api/chat',json.dumps(payload),{'Content-Type':'application/json'})
@@ -89,6 +97,7 @@ def work() -> None:
     with closing(db()) as c:
         c.execute("update jobs set state='queued' where state='running'")
         while True:
+            control.tick(c)
             row = c.execute("select * from jobs where state='queued' order by created limit 1").fetchone()
             if not row:
                 time.sleep(.4)
@@ -96,7 +105,8 @@ def work() -> None:
             if not c.execute("update jobs set state='running' where id=? and state='queued'",(row['id'],)).rowcount:
                 continue
             try:
-                result, state = generate(dict(row)), 'done'
+                job=control.enrich(c,dict(row))
+                result, state = generate(job), 'done'
             except Exception:
                 result, state = 'Draft failed. Check Ollama and the model, then retry a shorter request.', 'failed'
             c.execute("update jobs set state=?,result=? where id=? and state='running'",(state,result,row['id']))
@@ -119,12 +129,31 @@ class Workspace(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.headers.get('Host') != HOST:
             return self.send_error(403)
+        if self.path=='/bots/characters.js':
+            try:
+                path=Path(os.environ.get('SAMROS_CHARACTER',str(HOME/'cast.js')))
+                if not path.exists():
+                    with urllib.request.urlopen('https://grrape.com/web/samros-agents.js?v=be58de00d2',timeout=12) as r:
+                        data=r.read(100000)
+                else:
+                    data=path.read_bytes()
+                if hashlib.sha256(data).hexdigest()!='12ec623b5c84cc4e42f66f3f29aa41b0d79919ba21e84bdaeed79900a77f9a86':
+                    return self.send_error(409)
+                if not path.exists() and path==HOME/'cast.js':
+                    path.write_bytes(data)
+                self.send_response(200)
+                self.send_header('Content-Type','application/javascript')
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            except OSError:
+                return self.send_error(503)
         if self.path == '/local-model':
             return self.send_data({k:sorted(v) for k,v in GUIDES.items()})
         if self.path == '/jobs':
             with closing(db()) as c:
                 return self.send_data([dict(r) for r in c.execute(
-                    "select id,role,brief,state,result,source,created,chat from jobs order by created desc limit 60")])
+                    "select id,role,brief,state,result,source,created,chat from jobs where source<>'studio' order by created desc limit 60")])
         super().do_GET()
 
     def do_POST(self) -> None:
@@ -133,9 +162,15 @@ class Workspace(SimpleHTTPRequestHandler):
             return self.send_error(403)
         try:
             size = int(self.headers.get('Content-Length',0))
-            if not 0 < size < 48000:
+            if not 0 < size < 700000:
                 return self.send_error(413)
             body = json.loads(self.rfile.read(size))
+            if self.path=='/desk':
+                with closing(db()) as c:
+                    try:
+                        return self.send_data(control.handle(c,body,ROLES))
+                    except (ValueError,RuntimeError,IndexError,TypeError,KeyError,OverflowError,OSError,subprocess.SubprocessError,sqlite3.Error) as exc:
+                        return self.send_data({'error':str(exc)[:160] if type(exc)==ValueError else 'Operation failed. Check setup and inputs.'})
             if self.path == '/jobs':
                 return self.send_data({'id':submit(body['role'],body['brief'],guide=body.get('guide',''),chat=(2 if body.get('fresh') else 1) if body.get('chat') is True else 0)})
             if self.path == '/clear':
@@ -150,10 +185,11 @@ class Workspace(SimpleHTTPRequestHandler):
 def main() -> None:
     """Start only on loopback."""
     os.umask(0o077)
-    server = ThreadingHTTPServer(('127.0.0.1',8765),Workspace)
+    server = ThreadingHTTPServer(('127.0.0.1',PORT),Workspace)
     with closing(db()) as c:
         c.execute("""create table if not exists jobs(id text primary key,created real,role text,brief text,
             source text,external text,guide text,chat integer,state text,result text,unique(source,external))""")
+        control.setup(c)
     threading.Thread(target=work,daemon=True).start()
     print('Open http://'+HOST,flush=True)
     server.serve_forever()

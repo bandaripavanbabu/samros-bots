@@ -119,3 +119,16 @@ html{overflow-x:clip}.hero:before{inset:-130px -6vw 0}.hero h1{font-weight:530}.
 
 #chain{font-size:13px;color:var(--ink-2)}#follow{accent-color:var(--accent-line)}
 #log small{display:block;font-size:10px}
+.hero{min-height:min(720px,76svh);padding-bottom:74px}
+.hero:before{background:radial-gradient(ellipse at 73% 55%,var(--accent-soft),transparent 50%),linear-gradient(0deg,var(--surface),transparent)}
+.orb samros-agent{width:122%;height:122%;inset:-11%;pointer-events:none}
+.cast{padding:26px 0 38px;border-top:1px solid var(--line-strong)}
+.cast p,.cast .tools{margin:0}.cast p{font-size:14px}
+.moves{display:flex;gap:6px;flex-wrap:wrap}.moves button{border:1px solid var(--line-strong);padding:7px 15px;border-radius:32px;font-size:13px}
+#parade{display:grid;grid-template-columns:repeat(14,1fr);margin-top:18px}
+#parade button{background:none;color:var(--ink);padding:4px 0 12px;font-size:13px;border-radius:18px;transition:transform .25s;min-width:0}
+#parade button:hover{transform:translateY(-6px)}
+#parade button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-line)}
+#parade samros-agent{display:block;width:100%;aspect-ratio:1}
+@media(max-width:900px){#parade{grid-template-columns:repeat(7,1fr)}.hero{min-height:auto}.cast{padding-top:22px}.cast .tools{gap:12px}.moves button{padding:6px 10px}.orb samros-agent{max-width:112%;inset:-6%;height:112%}}
+@media(max-width:520px){#parade{grid-template-columns:repeat(5,1fr)}.moves button{font-size:11px;padding:6px 8px}}

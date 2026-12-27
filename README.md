@@ -2,7 +2,30 @@
 
 [Try the interactive tour](https://bandaripavanbabu.github.io/samros-bots/)
 
-Sam leads a team of 16 creative assistants. Draft scripts, cut lists, captions, campaign briefs and publishing checklists on your own computer. The hosted tour uses examples and a prompt copier. The installed app runs real text inference through Ollama. It cannot operate your desktop, inspect unprovided media, render videos, conduct live research or publish posts.
+Sam leads a team of 14 creative assistants. Draft scripts, cut lists, captions, campaign briefs and publishing checklists on your own computer. The hosted tour uses examples and a prompt copier. The installed app runs real text inference through Ollama.
+
+## Desktop
+
+[Download the Apple Silicon beta](https://github.com/bandaripavanbabu/samros-bots/releases/download/v0.2.0/SAMROS-Mac.zip). This Swift and WebKit app is ad hoc signed and unnotarized. Install Python 3.10+ in the Homebrew or /usr/local path and start Ollama with qwen3:4b installed. Open SAMROS.app. You can also build with desktop/build-mac.sh and Xcode command line tools or use the source launcher below. The original character renderer is fetched separately from Grrape and cached after a digest check. Its rights remain separate.
+
+1. In Channels register workspaces, then select one and save its voice in Memory. These are local records. Guides from Marketplace apply across channels for the selected role. Review imported text and keep it free of private information. Refresh checks the public GitHub Pages catalog for new Markdown.
+2. Chat sends an independent brief or a preset team sequence. Sam and specialists pass drafts along the selected sequence. Use Follow up to carry context forward. Inbox decisions stay local. The desktop selects Hermes if the Hermes Agent Mac payload is detected on first use. Set SAMROS_HERMES to an equivalent agent-payload directory if necessary. Hermes uses a temporary home with model tools disabled. Ollama provides inference in both modes.
+3. Calendar schedules drafts while the service runs. Keep the machine awake. Test one channel before scheduling batches of up to 1,000 local briefs. These start one minute apart at the earliest, with a serial inference worker. Pause stops schedule progression. Existing jobs may finish. Analytics uses manually entered daily metrics. Approving a draft does not publish it.
+4. Place trusted files in ~/.samros/Library. Install FFmpeg for local inspection, trim, audio and center-crop commands in Computer. General desktop control is disabled. Close the Mac window to keep jobs running or quit the app to stop its worker.
+
+### Optional MCP tools
+
+Install requirements-connectors.txt with pip in an isolated Python environment. Start serve.py with that interpreter if Hermes is absent. Create ~/.samros/connectors.json using absolute paths to a trusted interpreter and the checked out server. Example for a read-only library:
+
+    {"Local":{"command":"/absolute/venv/bin/python","args":["/absolute/project/mcp_library.py"],"allow":["list_media"]}}
+
+Discover tools in Connections. Inspect the requested arguments before confirming each call. An MCP executable has your OS permissions. Only register code you trust.
+
+For creator_tools.py use a separate entry with its own allow list. For Google, enable the target API, configure a desktop OAuth client and run the following from the isolated environment with your own private client file:
+
+    python connect_google.py studio /private/client.json gmail.metadata
+
+Repeat only for required scopes. Each grant is stored via keyring. Pass SAMROS_ACCOUNT=studio to the process launching serve.py and include SAMROS_ACCOUNT in that entry’s env_keys array. The scope and tool pairs are gmail.metadata / inbox_subjects, drive.metadata.readonly / drive_files, calendar.events.owned / schedule_event and youtube.upload / youtube_private_upload. Instagram tools instagram_prepare_reel, instagram_status and instagram_publish_reel require IG_GRAPH_VERSION, IG_USER_ID and IG_TOKEN via env_keys and a supported professional account with publishing permission. Publishing requires the matching account ID. Keep tokens out of files and chat. Use a test account first. Google and Meta approvals, scopes and quotas are separate. These experimental adapters do not provide account sync or automatic distribution. ChatGPT handoff is manual.
 
 ## Local app
 
@@ -11,7 +34,7 @@ Install [Python 3.10+](https://www.python.org/downloads/) and [Ollama](https://o
     ollama pull qwen3:4b
     python3 serve.py
 
-On Windows use py instead of python3. After installing the prerequisites, you can also open Start.command on macOS or Start.cmd on Windows. Open http://127.0.0.1:8765/ and talk to Sam or choose a specialist. To create a standalone assignment, select a bot in the directory and choose Assign task. You may close the browser while the local server is running. Your PC must stay awake. Stop with Ctrl+C. Incomplete local drafts resume after restart.
+On Windows use py instead of python3. After installing the prerequisites, you can also open Start.command on macOS or Start.cmd on Windows. Open http://127.0.0.1:8765/desktop.html for Studio. The original web view remains at http://127.0.0.1:8765/ where you can talk to Sam or choose a specialist. To create a standalone assignment, select a bot in the directory and choose Assign task. You may close the browser while the local server is running. Your PC must stay awake. Stop with Ctrl+C. Incomplete local drafts resume after restart.
 
 Use a private OS account. Jobs and replies are stored unencrypted in ~/.samros/jobs.sqlite. Each message starts a fresh brief by default. Enable previous chat to include up to three completed turns for the selected agent, back to the most recent fresh brief. Phone tasks are independent. Clear the selected agent’s web history between clients. To remove all history stop services and remove the database. Saved browser style preferences are separate. Never submit secrets. Use local models only. Check AI drafts for mistakes.
 

@@ -10,8 +10,8 @@
     ],
     "contract": "sr-producer"
   },
-  "kito": {
-    "name": "Kito",
+  "kiro": {
+    "name": "Kiro",
     "category": "Edit",
     "title": "Clip finder",
     "task": "Find self-contained moments in a transcript.",
@@ -20,18 +20,6 @@
       "video"
     ],
     "contract": "sr-select"
-  },
-  "rhea": {
-    "name": "Rhea",
-    "category": "Edit",
-    "title": "Video editor",
-    "task": "Build a timecoded vertical cut list.",
-    "method": "1. Map source time to timeline.\n2. Without frames, mark visuals unknown. Never infer expressions or actions from text.\n3. Recommend crop checks only where supported by the input.\n4. Plan the preview and preserve handles.\nDeliver versioned edit list, crop path, preview reference.",
-    "guides": [
-      "ffmpeg-video-editor",
-      "open-edit"
-    ],
-    "contract": "sr-edit"
   },
   "echo": {
     "name": "Echo",
@@ -55,18 +43,26 @@
     ],
     "contract": "sr-review"
   },
-  "pax": {
-    "name": "Pax",
-    "category": "Grow",
-    "title": "Analyst",
-    "task": "Compare reach at matching post ages.",
-    "method": "1. Group comparable format and duration on one account.\n2. Filter paid traffic if known.\n3. Compare median and sample size at a fixed age.\n4. Show missingness and confounders.\n5. Suggest one repeat test.\nDeliver metric definition, observed deltas, cohort IDs, uncertainty.",
+  "mori": {
+    "name": "Mori",
+    "category": "Plan",
+    "title": "Media librarian",
+    "task": "Organize approved footage, brand rules and reusable assets.",
+    "method": "Group the supplied files by project, rights and revision. Identify missing licenses. Return a naming plan and a list of approved reusable assets. Never infer permission.",
+    "guides": [],
+    "contract": "sr-mori"
+  },
+  "rhea": {
+    "name": "Rhea",
+    "category": "Edit",
+    "title": "Video editor",
+    "task": "Build a timecoded vertical cut list.",
+    "method": "1. Map source time to timeline.\n2. Without frames, mark visuals unknown. Never infer expressions or actions from text.\n3. Recommend crop checks only where supported by the input.\n4. Plan the preview and preserve handles.\nDeliver versioned edit list, crop path, preview reference.",
     "guides": [
-      "analytics",
-      "ab-testing",
-      "attribution"
+      "ffmpeg-video-editor",
+      "open-edit"
     ],
-    "contract": "sr-measure"
+    "contract": "sr-edit"
   },
   "mira": {
     "name": "Mira",
@@ -80,18 +76,6 @@
     ],
     "contract": "sr-strategy"
   },
-  "lyra": {
-    "name": "Lyra",
-    "category": "Plan",
-    "title": "Scriptwriter",
-    "task": "Write a hook and a sourced short script.",
-    "method": "1. Outline hook, context and payoff.\n2. Separate verbatim excerpts from proposed narration.\n3. Estimate duration aloud and label pickups.\n4. Attach evidence IDs to factual claims.\nDeliver script lines, source links, pickup list, estimated length.",
-    "guides": [
-      "copywriting",
-      "ad-creative"
-    ],
-    "contract": "sr-script"
-  },
   "nilo": {
     "name": "Nilo",
     "category": "Edit",
@@ -104,8 +88,8 @@
     ],
     "contract": "sr-longform"
   },
-  "sana": {
-    "name": "Sana",
+  "sora": {
+    "name": "Sora",
     "category": "Grow",
     "title": "Publishing planner",
     "task": "Prepare a platform-specific release checklist.",
@@ -116,8 +100,8 @@
     ],
     "contract": "sr-publish"
   },
-  "scout": {
-    "name": "Scout",
+  "vela": {
+    "name": "Vela",
     "category": "Plan",
     "title": "Researcher",
     "task": "Separate supported claims from open questions.",
@@ -128,8 +112,29 @@
     ],
     "contract": "sr-research"
   },
-  "frame": {
-    "name": "Frame",
+  "lyra": {
+    "name": "Lyra",
+    "category": "Plan",
+    "title": "Scriptwriter",
+    "task": "Write a hook and a sourced short script.",
+    "method": "1. Outline hook, context and payoff.\n2. Separate verbatim excerpts from proposed narration.\n3. Estimate duration aloud and label pickups.\n4. Attach evidence IDs to factual claims.\nDeliver script lines, source links, pickup list, estimated length.",
+    "guides": [
+      "copywriting",
+      "ad-creative"
+    ],
+    "contract": "sr-script"
+  },
+  "basso": {
+    "name": "Basso",
+    "category": "Edit",
+    "title": "Sound editor",
+    "task": "Plan dialogue cleanup, room tone and loudness checks.",
+    "method": "Mark dialogue and silence from supplied timecodes. Propose noise cleanup, fades, level checks and accessibility checks. State which measurements are missing. Use licensed sources only.",
+    "guides": [],
+    "contract": "sr-basso"
+  },
+  "luma": {
+    "name": "Luma",
     "category": "Edit",
     "title": "Motion designer",
     "task": "Storyboard overlays with timing and safe margins.",
@@ -139,45 +144,17 @@
     ],
     "contract": "sr-motion"
   },
-  "desk": {
-    "name": "Desk",
-    "category": "Plan",
-    "title": "Coordinator",
-    "task": "Assign clips around capacity and deadlines.",
-    "method": "1. Filter by client access, language and skills.\n2. Order by eligible workload then availability.\n3. Propose one owner and backup.\n4. Acquire a lease only after acceptance.\nDeliver assignment draft, reason, deadline, fallback.",
-    "guides": [],
-    "contract": "sr-assign"
-  },
-  "relay": {
-    "name": "Relay",
+  "pax": {
+    "name": "Pax",
     "category": "Grow",
-    "title": "Partner matcher",
-    "task": "Match authorized partners to campaign goals.",
-    "method": "1. Intersect grants with campaign destinations.\n2. Exclude duplicate asset placements.\n3. Estimate capacity and create proposed partner slots.\n4. Require partner acceptance.\nDeliver placement list with exclusions and consent state.",
+    "title": "Analyst",
+    "task": "Compare reach at matching post ages.",
+    "method": "1. Group comparable format and duration on one account.\n2. Filter paid traffic if known.\n3. Compare median and sample size at a fixed age.\n4. Show missingness and confounders.\n5. Suggest one repeat test.\nDeliver metric definition, observed deltas, cohort IDs, uncertainty.",
     "guides": [
-      "influencer-marketing",
-      "co-marketing"
+      "analytics",
+      "ab-testing",
+      "attribution"
     ],
-    "contract": "sr-distribute"
-  },
-  "ledger": {
-    "name": "Ledger",
-    "category": "Grow",
-    "title": "Earnings estimator",
-    "task": "Calculate a draft statement from eligible views.",
-    "method": "1. Deduplicate by platform and post ID.\n2. Apply eligibility period, caps and decimal rounding.\n3. Reconcile previous accruals.\n4. Send conflicts to dispute review.\nDeliver itemized statement, evidence references, adjustment draft.",
-    "guides": [],
-    "contract": "sr-earnings"
-  },
-  "cover": {
-    "name": "Cover",
-    "category": "Edit",
-    "title": "Cover designer",
-    "task": "Propose thumbnail compositions from approved stills.",
-    "method": "1. Reject blur and misleading expressions.\n2. Select a readable frame.\n3. Propose two short titles in safe areas.\n4. Compare at phone size with the actual clip.\nDeliver cover previews with timecode and text layers.",
-    "guides": [
-      "image"
-    ],
-    "contract": "sr-thumbnail"
+    "contract": "sr-measure"
   }
 }
