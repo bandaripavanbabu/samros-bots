@@ -1,0 +1,183 @@
+{
+  "sam": {
+    "name": "Sam",
+    "category": "Plan",
+    "title": "Producer",
+    "task": "Turn a client brief into a production plan.",
+    "method": "1. Resolve client and rights.\n2. Ask one question if the target is ambiguous.\n3. Split work into dependent jobs.\n4. Estimate render seconds and reserve budget.\n5. Return one status summary with links.\nDeliver plan with owner, dependencies, cost ceiling, stop condition.",
+    "guides": [
+      "marketing-plan"
+    ],
+    "contract": "sr-producer"
+  },
+  "kito": {
+    "name": "Kito",
+    "category": "Edit",
+    "title": "Clip finder",
+    "task": "Find self-contained moments in a transcript.",
+    "method": "1. Find question, claim and payoff.\n2. Read preceding and following sentences.\n3. Keep qualifiers.\n4. Rank for clarity, evidence and fit on a 0 to 2 scale each.\n5. Remove overlapping options and return fewer if needed.\nDeliver ranked source spans in ms, exact opening quote, rationale, risks.",
+    "guides": [
+      "video"
+    ],
+    "contract": "sr-select"
+  },
+  "rhea": {
+    "name": "Rhea",
+    "category": "Edit",
+    "title": "Video editor",
+    "task": "Build a timecoded vertical cut list.",
+    "method": "1. Map source time to timeline.\n2. Without frames, mark visuals unknown. Never infer expressions or actions from text.\n3. Recommend crop checks only where supported by the input.\n4. Plan the preview and preserve handles.\nDeliver versioned edit list, crop path, preview reference.",
+    "guides": [
+      "ffmpeg-video-editor",
+      "open-edit"
+    ],
+    "contract": "sr-edit"
+  },
+  "echo": {
+    "name": "Echo",
+    "category": "Edit",
+    "title": "Caption editor",
+    "task": "Break dialogue into readable subtitle cues.",
+    "method": "1. Map surviving words to output time.\n2. Group natural phrases, flag low confidence names, wrap within measured bounds, and offer sidecar and burn-in previews.\nDeliver cue IDs with in/out, transcript version, style ID, SRT or VTT.",
+    "guides": [
+      "copy-editing"
+    ],
+    "contract": "sr-caption"
+  },
+  "tavi": {
+    "name": "Tavi",
+    "category": "Edit",
+    "title": "Quality reviewer",
+    "task": "Flag risky cuts, caption errors and framing issues.",
+    "method": "1. Probe streams and duration.\n2. Decode frames at cuts and extremes.\n3. Check sync, captions, silent stretches and unsupported claims.\n4. Return blocking defects separately from creative advice.\nDeliver verdict, version digest, issue time, severity, suggested fix.",
+    "guides": [
+      "ffmpeg-video-editor"
+    ],
+    "contract": "sr-review"
+  },
+  "pax": {
+    "name": "Pax",
+    "category": "Grow",
+    "title": "Analyst",
+    "task": "Compare reach at matching post ages.",
+    "method": "1. Group comparable format and duration on one account.\n2. Filter paid traffic if known.\n3. Compare median and sample size at a fixed age.\n4. Show missingness and confounders.\n5. Suggest one repeat test.\nDeliver metric definition, observed deltas, cohort IDs, uncertainty.",
+    "guides": [
+      "analytics",
+      "ab-testing",
+      "attribution"
+    ],
+    "contract": "sr-measure"
+  },
+  "mira": {
+    "name": "Mira",
+    "category": "Plan",
+    "title": "Strategist",
+    "task": "Map campaign ideas to audience needs.",
+    "method": "1. Choose one audience problem.\n2. Pair each proposed headline with a timestamp.\n3. Vary one hook per test.\n4. Reserve draft slots respecting channel frequency.\nDeliver calendar drafts, hook variants, titles, measurable hypothesis.",
+    "guides": [
+      "content-strategy",
+      "marketing-ideas"
+    ],
+    "contract": "sr-strategy"
+  },
+  "lyra": {
+    "name": "Lyra",
+    "category": "Plan",
+    "title": "Scriptwriter",
+    "task": "Write a hook and a sourced short script.",
+    "method": "1. Outline hook, context and payoff.\n2. Separate verbatim excerpts from proposed narration.\n3. Estimate duration aloud and label pickups.\n4. Attach evidence IDs to factual claims.\nDeliver script lines, source links, pickup list, estimated length.",
+    "guides": [
+      "copywriting",
+      "ad-creative"
+    ],
+    "contract": "sr-script"
+  },
+  "nilo": {
+    "name": "Nilo",
+    "category": "Edit",
+    "title": "Story editor",
+    "task": "Shorten an interview without losing context.",
+    "method": "1. Mark repeated fillers and pauses.\n2. Protect emotion and sentence boundaries.\n3. Apply linked ripple edits to all tracks.\n4. Derive chapters from the final timeline.\nDeliver reversible trim list, duration saved, chapters.",
+    "guides": [
+      "video",
+      "open-edit"
+    ],
+    "contract": "sr-longform"
+  },
+  "sana": {
+    "name": "Sana",
+    "category": "Grow",
+    "title": "Publishing planner",
+    "task": "Prepare a platform-specific release checklist.",
+    "method": "1. Preflight format and rights.\n2. Show exact destination and copy.\n3. Request a bound approval.\n4. Submit an intent to the publication service and reconcile the remote ID.\nDeliver delivery intent, queue state, receipt or blocker.",
+    "guides": [
+      "social",
+      "launch"
+    ],
+    "contract": "sr-publish"
+  },
+  "scout": {
+    "name": "Scout",
+    "category": "Plan",
+    "title": "Researcher",
+    "task": "Separate supported claims from open questions.",
+    "method": "1. Collect URL, platform, creator, date and observation time.\n2. Compare recent and prior periods.\n3. Inspect the opening where possible.\n4. Distinguish patterns from guesses and include a counterexample.\nDeliver source cards, hook notes, baseline, confidence.",
+    "guides": [
+      "customer-research",
+      "competitors"
+    ],
+    "contract": "sr-research"
+  },
+  "frame": {
+    "name": "Frame",
+    "category": "Edit",
+    "title": "Motion designer",
+    "task": "Storyboard overlays with timing and safe margins.",
+    "method": "1. Read safe zones and occupied text regions.\n2. Choose a reusable lower third or diagram.\n3. Bind entrance to a spoken cue.\n4. Render a short sample and check text contrast and overlap.\nDeliver overlay JSON with timing, position, easing and asset license IDs.",
+    "guides": [
+      "video"
+    ],
+    "contract": "sr-motion"
+  },
+  "desk": {
+    "name": "Desk",
+    "category": "Plan",
+    "title": "Coordinator",
+    "task": "Assign clips around capacity and deadlines.",
+    "method": "1. Filter by client access, language and skills.\n2. Order by eligible workload then availability.\n3. Propose one owner and backup.\n4. Acquire a lease only after acceptance.\nDeliver assignment draft, reason, deadline, fallback.",
+    "guides": [],
+    "contract": "sr-assign"
+  },
+  "relay": {
+    "name": "Relay",
+    "category": "Grow",
+    "title": "Partner matcher",
+    "task": "Match authorized partners to campaign goals.",
+    "method": "1. Intersect grants with campaign destinations.\n2. Exclude duplicate asset placements.\n3. Estimate capacity and create proposed partner slots.\n4. Require partner acceptance.\nDeliver placement list with exclusions and consent state.",
+    "guides": [
+      "influencer-marketing",
+      "co-marketing"
+    ],
+    "contract": "sr-distribute"
+  },
+  "ledger": {
+    "name": "Ledger",
+    "category": "Grow",
+    "title": "Earnings estimator",
+    "task": "Calculate a draft statement from eligible views.",
+    "method": "1. Deduplicate by platform and post ID.\n2. Apply eligibility period, caps and decimal rounding.\n3. Reconcile previous accruals.\n4. Send conflicts to dispute review.\nDeliver itemized statement, evidence references, adjustment draft.",
+    "guides": [],
+    "contract": "sr-earnings"
+  },
+  "cover": {
+    "name": "Cover",
+    "category": "Edit",
+    "title": "Cover designer",
+    "task": "Propose thumbnail compositions from approved stills.",
+    "method": "1. Reject blur and misleading expressions.\n2. Select a readable frame.\n3. Propose two short titles in safe areas.\n4. Compare at phone size with the actual clip.\nDeliver cover previews with timecode and text layers.",
+    "guides": [
+      "image"
+    ],
+    "contract": "sr-thumbnail"
+  }
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAMROS — Your creative crew, on your computer</title>
+<meta name="description" content="Talk to Sam and put 16 open-source creative agents to work on your own computer. Plan edits, draft captions and build your next release.">
+<link rel="stylesheet" href="bots/tokens.css"><link rel="stylesheet" href="bots/style.css">
+<script defer src="bots/sphere.js"></script><script defer src="bots/app.js"></script></head>
+<body>
+<header><a class="logo" href="#"><span class="mark">••</span>samros</a>
+<nav><a href="#studio">Workspace</a><a href="#library">Agents</a><a href="#connect">Connect</a></nav>
+<nav><a href="https://github.com/bandaripavanbabu/samros-bots">GitHub ↗</a><button id="theme" aria-label="Switch theme">◐</button><a href="#setup" class="pill">Get the app ↓</a></nav></header>
+<main>
+<section class="hero">
+<div class="copy"><small><b class="dot"></b> OPEN SOURCE &nbsp; / &nbsp; BUILT FOR CREATORS</small>
+<h1>Meet Sam.<br><i>Cue the crew.</i></h1>
+<p>One conversation. Sixteen creative agents. Go from a messy transcript to a cut list, captions and a launch plan on your own computer.</p>
+<div class="actions"><a class="pill" href="#studio">Talk to Sam <span>↗</span></a><a class="link" href="#library">Explore agents ↓</a></div></div>
+<div class="orb"><div class="orbit"></div><div class="orbit second"></div>
+<canvas id="sphere" aria-label="Sam, an interactive three-dimensional particle character"></canvas>
+<button class="moon first" data-agent="echo"><b>≋</b> Echo <em>Captions</em></button>
+<button class="moon next" data-agent="rhea"><b>✂</b> Rhea <em>Editor</em></button>
+<button class="moon last" data-agent="pax"><b>↗</b> Pax <em>Analytics</em></button>
+<span class="caption">01 / SAM &nbsp; • &nbsp; PRODUCER</span></div>
+<div class="baseline"><span>01 &nbsp; / &nbsp; THE CREW</span><a href="#studio">Scroll to direct ↓</a><span>LOCAL AI &nbsp; • &nbsp; MIT</span></div></section>
+<section id="studio" class="block">
+<small>02 &nbsp; / &nbsp; THE WORKSPACE</small><h2>Give Sam <i>the brief.</i></h2>
+<div class="desk"><aside><strong>Workspace</strong><p id="mode">Interactive demo</p><div id="people"></div></aside>
+<div class="room"><div class="bar"><strong id="who">Sam</strong><span id="status">Example conversation</span><button id="clear">Clear</button></div>
+<div id="log" role="log" aria-live="polite"></div>
+<div id="starters"><button>Plan a podcast launch</button><button>Find a hook</button><button>Write captions</button></div>
+<form id="compose"><textarea id="input" maxlength="5000" aria-label="Message or task" placeholder="Ask Sam or assign a task…" required></textarea>
+<div class="bar"><select id="assign" aria-label="Assign to agent"></select><button id="send" class="pill">Send ↑</button></div></form>
+<div id="hint">Try a sample brief or <a href="#setup">install the local app</a> for AI replies.</div></div>
+<div class="jobs"><strong>Task history</strong><p id="empty">Your assigned work will appear here.</p><div id="tasks"></div></div></div></section>
+<section id="library" class="block"><small>03 &nbsp; / &nbsp; THE DIRECTORY</small>
+<h2>Pick your <i>specialist.</i></h2><div class="tools"><nav id="filters"></nav><input id="query" type="search" placeholder="Search agents and skills" aria-label="Search agents and skills"></div>
+<div id="cards"></div><p id="message" role="status">Loading the team…</p></section>
+<section id="connect" class="block"><small>04 &nbsp; / &nbsp; REMOTE CONTROL</small><h2>Out for a walk.<br><i>Still directing.</i></h2>
+<p>Send a private message from your phone. Your computer needs to be awake, online and running the matching bridge.</p>
+<div class="channels">
+<details><summary>Discord <span>＋</span></summary><p>Create a bot, invite it to a private server and allow your Discord user ID. Start the bridge on your computer and DM the bot.</p><a href="https://discord.com/developers/applications">Create bot ↗</a></details>
+<details><summary>Telegram <span>＋</span></summary><p>Use BotFather to create a bot. Start the bridge with your numeric Telegram ID and bot token. Send a private message to begin.</p><a href="https://t.me/BotFather">Open BotFather ↗</a></details>
+<details><summary>WhatsApp <span>＋</span></summary><p>Requires a WhatsApp Business Cloud API number, a Meta app and a public HTTPS webhook for the separate bridge. Keep the workspace private.</p><a href="https://developers.facebook.com/apps/">Meta setup ↗</a></details>
+</div><a class="link" href="https://github.com/bandaripavanbabu/samros-bots#phone-bridges">Bridge instructions ↗</a></section>
+<section id="setup" class="block"><small>05 &nbsp; / &nbsp; INSTALL</small><h2>Bring the team <i>home.</i></h2>
+<p>Install Python 3.10+ and <a href="https://ollama.com/">Ollama</a>. Extract the app, then run these commands inside its folder.</p>
+<pre>ollama pull qwen3:4b
+python3 serve.py</pre><p>Open http://127.0.0.1:8765 in your browser. Model downloads require disk space. Messaging providers may charge for use.</p>
+<div class="actions"><a class="pill" href="https://github.com/bandaripavanbabu/samros-bots/archive/refs/heads/main.zip">Download app ↓</a>
+<a href="bots/samros.zip" download>All skills ↓</a><a href="bots/SHA256SUMS">Checksums</a></div></section>
+</main><footer class="end">SAMROS / Open source <a href="#">Back to top ↑</a></footer>
+<dialog><form method="dialog"><button aria-label="Close">×</button></form>
+<small id="tag"></small><h2 id="name"></h2><p id="task"></p><pre id="method"></pre><p id="guides"></p>
+<label id="private" hidden>Private reference for this local draft<select id="guide"></select></label>
+<details><summary>Client style memory</summary>
+<p>Saved only in this browser for this bot and client. Use a private device. Never save secrets.</p>
+<label>Client nickname <input id="client" maxlength="60" placeholder="e.g. studio-one"></label>
+<textarea aria-label="Style preference" id="preference" maxlength="800" placeholder="Always use British spelling…"></textarea>
+<div class="actions"><button id="remember" class="pill">Save preference</button><button id="forget">Forget</button></div>
+<p id="memory-status" role="status"></p></details>
+<label for="brief">Your brief</label><textarea id="brief" placeholder="Paste a transcript, timestamps or campaign goals…"></textarea>
+<div class="actions"><button class="pill" id="copy">Copy AI prompt</button><button class="pill" id="run" hidden>Draft on this Mac</button><a id="kit" download>Get kit ↓</a></div>
+<pre id="answer" aria-live="polite"></pre></dialog></body></html>
