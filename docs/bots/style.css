@@ -135,9 +135,9 @@ html{overflow-x:clip}.hero:before{inset:-130px -6vw 0}.hero h1{font-weight:530}.
 
 /* Screen print layers stay separate from the characters and interactive controls. */
 .brandmark{width:35px;height:26px;object-fit:contain}
-[data-theme=dark] .brandmark{content:url(symbol.svg)}
-body:after{content:"";position:fixed;inset:0;background:url(dust.svg);opacity:.17;pointer-events:none;z-index:50;mix-blend-mode:multiply}
-[data-theme=dark] body:after{mix-blend-mode:screen;opacity:.10}
+[data-theme=dark] .brandmark stop:first-child{stop-color:#d8c3ff}[data-theme=dark] .brandmark stop:last-child{stop-color:#f3edff}
+.paper{position:fixed;inset:0;opacity:.17;pointer-events:none;z-index:50;mix-blend-mode:multiply}
+[data-theme=dark] .paper{mix-blend-mode:screen;opacity:.10}
 .press{position:absolute;inset:0 -6vw;pointer-events:none;z-index:-1;overflow:hidden}
 .gridlines,.screenprint{position:absolute;inset:-60px;background:linear-gradient(90deg,var(--ink) 1px,transparent 1px),linear-gradient(var(--ink) 1px,transparent 1px);background-size:44px 44px;opacity:.075;mask-image:linear-gradient(115deg,#000,transparent 38%,#000 80%);animation:feed 24s linear infinite}
 .screenprint{inset:1% -9% 7% 42%;background:radial-gradient(var(--ink) 1.2px,transparent 1.5px) 0 0/6px 6px;mask-image:radial-gradient(ellipse,#000 12%,transparent 70%);opacity:.32;transform:rotate(-14deg);animation:none}
