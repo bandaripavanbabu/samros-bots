@@ -1,0 +1,30 @@
+*{min-width:0}body{grid-template-columns:181px minmax(0,1fr);--surface-2:#232438}html[data-theme=light] body{--surface-2:#eceef9}
+aside{padding:16px 10px;scrollbar-width:thin}.word{margin-bottom:14px}.word img{content:normal!important;border-radius:25%}nav a,#mode{padding:7px 11px;font-size:13px}nav small{margin:13px 10px 6px}.inchat main{padding-top:9px}.chatbox{grid-template-columns:225px minmax(0,1fr)}.roster{scrollbar-width:thin}.roster .between{padding:3px 0 7px}.roster .contact{background:none;border:1px solid transparent;padding:6px 8px;margin:1px 0}.roster .chosen{background:var(--accent-soft);color:var(--ink);border-color:var(--line-strong)}.roster .chosen small{color:var(--ink-2)}.roster .contact:hover{background:var(--surface-2)}
+.roomtitle button{padding:8px 12px}.roomtitle h3{letter-spacing:-.02em}.conversation{padding:0 4% 17px;background:radial-gradient(ellipse at 50% 120%,var(--accent-soft),transparent 52%)}
+.welcome samros-agent{width:118px;height:118px}.welcome h2{font-size:28px}.write{border-radius:20px}.write textarea{min-height:40px}
+.ico,.service,.cell,.contact,button,.month button{transition:transform .24s cubic-bezier(.2,.9,.38,1.8),background .2s,color .2s}
+a:hover .ico,button:hover .ico{transform:rotate(-7deg) translateY(-2px) scale(1.09)}
+.brand{color:var(--ink)!important}.service .instagram{color:#fa558f!important}.service .youtube,.service .gmail{color:#ff4949!important}.service .discord{color:#7980ff!important}.service .whatsapp,.service .wechat,.service .line{color:#20c771!important}.service .telegram,.service .googlecalendar,.service .signal{color:#4baeff!important}.service .slack,.service .microsoftteams{color:#ab92f7!important}.service .claude-color{color:#da7956!important}.service .perplexity-color{color:#33c7cf!important}.service .googledrive{color:#e7b33e!important}
+.issue{color:#e38882}.modelList{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.modelList button{justify-content:flex-start;font-size:13px}
+.mesh{background:radial-gradient(circle at var(--x,50%) var(--y,50%),var(--accent-soft),transparent 195px),var(--surface);isolation:isolate;position:relative;overflow:auto;border-radius:20px;border:1px solid var(--line);display:grid;min-height:380px;height:calc(100dvh - 328px);place-items:center}
+.mesh:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(var(--ink-2) 1px,transparent 1.25px) 0 0/19px 19px;opacity:.25;pointer-events:none}
+.empty{height:calc(100dvh - 155px);align-content:center;gap:13px}.empty>.ico{width:55px;height:55px;color:var(--accent)}.empty:hover>.ico{transform:translateY(-5px) rotate(6deg)}.steps{padding:40px 0;display:flex;align-items:center;flex-direction:column;gap:4px}
+.nodeplus{border-radius:18px;box-shadow:0 0 0 6px var(--accent-soft),0 0 35px #9978fa55;margin:9px;width:54px;height:54px;background:var(--accent);color:var(--accent-ink)}
+.nodeplus .ico{width:30px;height:30px}.wire{height:32px;border-left:2px dashed var(--accent-line)}
+.node{display:flex;gap:15px;text-align:left;justify-content:start;padding:16px 19px;width:330px;background:var(--bg);border:1px solid var(--line-strong)}.node span{flex:1}.node small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:220px;text-transform:none;font:13px var(--font);margin-top:6px}
+.assist{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line-strong);padding:9px 14px;border-radius:17px}.assist input{background:none;border:none;flex:1}.assist select{max-width:30%}progress{width:100%;accent-color:var(--accent-line)}
+.month button:hover{background:var(--accent-soft);transform:translateY(-3px)}.month button.chosen{box-shadow:inset 0 0 0 1px #ac96ff,0 5px 18px #8370ff35}
+@media(max-width:1050px){body{grid-template-columns:148px minmax(0,1fr)}.chatbox{grid-template-columns:176px minmax(0,1fr)}.contact samros-agent{width:28px;height:28px}.roster .contact{padding:5px 2px}.inchat main{padding:8px 12px 0}.roomtitle{gap:6px}.roomtitle button{font-size:11px}.write textarea{min-height:52px}.conversation{padding:0 10px 12px}nav a{gap:7px}.assist{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+html:root[data-theme=dark]{--bg:#04122b;--surface:#061839;--surface-2:#091d42;--layer:#0b2553;--accent-soft:#0f2b62;--selected:#143577;--ink:#f3f7ff;--ink-2:#a3badd;--accent:#b6d5ff;--accent-line:#8fc5ff;--accent-ink:#051633;--line:#92baff24;--line-strong:#8bb5ff42;--shadow:0 12px 30px #020a1e55}
+[data-theme=dark] body{--surface-2:#091d42}
+[data-theme=dark] .roster{background:linear-gradient(180deg,#06183970,transparent)}
+[data-theme=dark] nav a.active,[data-theme=dark] .roster .chosen,[data-theme=dark] .month button.chosen{background:linear-gradient(105deg,#0f2b62,#143577);border-color:#7aa2ff80;box-shadow:inset 0 0 0 1px #92bcff42}
+[data-theme=dark] .write,[data-theme=dark] .node{background:#091d42}
+[data-theme=dark] .conversation{background:radial-gradient(ellipse at 70% 105%,#0b2553,transparent 56%)}
+[data-theme=dark] .nodeplus{box-shadow:0 0 0 6px #0b2553,0 0 42px #509fff55}
+[data-theme=dark] .mine{background:#143577}
+[data-theme=dark] .service:hover,[data-theme=dark] .contact:hover{background:#0b2553}
+[data-theme=dark] .mesh{--accent-soft:#143577}
+.steps{padding:22px 0}.wire{height:20px}.board{height:calc(100dvh - 305px)}.node{padding:12px 17px}
+@media(min-width:1100px){.roster{padding-left:9px}.chatbox{grid-template-columns:235px minmax(0,1fr)}}

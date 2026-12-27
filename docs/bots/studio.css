@@ -1,6 +1,6 @@
 html:root[data-theme=dark]{color-scheme:dark;--bg:#0e0f19;--surface:#171824;--surface-2:#232538;--ink:#f4f2ff;--ink-2:#b3b5ce;--accent:#c9baff;--accent-ink:#201942;--accent-line:#b6a0ff;--accent-soft:#302752;--line:#292b3e;--line-strong:#393951;--shadow:0 8px 28px #08091530}
 html:root[data-theme=light]{color-scheme:light;--bg:#f7f7fc;--surface:#fff;--surface-2:#f0eff9;--ink:#1b1831;--ink-2:#5f6079;--accent:#5143bf;--accent-ink:white;--accent-line:#6252bf;--accent-soft:#e9e6ff;--line:#e1e0ef;--line-strong:#cbcae0}
-[data-theme=light] .word img{content:url(symbol-light.svg)}
+
 .ico{width:19px;height:19px;display:inline-block;background:currentColor;mask:var(--icon) center / contain no-repeat;flex:none}
 aside{padding:20px 13px}nav a{gap:13px;border-radius:10px}nav a.active,.chosen,.month button.chosen{background:linear-gradient(115deg,#493998,#303b93);color:white;box-shadow:inset 0 0 0 1px #887afa99}nav a em{margin-left:auto;color:var(--accent-line);font-style:normal}nav a.active em,.chosen small{color:#eeeaff}
 nav small,.roster>small{margin:18px 10px 8px;display:block;letter-spacing:.09em}

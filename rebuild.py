@@ -1,4 +1,4 @@
-"""Produce the 14 role kits. Retain coordinator, finance and design skills as optional extensions."""
+"""Produce the unified kit. Retain coordinator, finance and design skills as optional extensions."""
 from pathlib import Path
 from zipfile import ZipFile,ZIP_DEFLATED,ZipInfo
 import hashlib,json
@@ -45,7 +45,8 @@ roles={k:roles[k] for k in order}
 for k in [*names.values(),'desk','ledger','relay','cover']:
     (out/(k+'.zip')).unlink(missing_ok=True)
 common=[kit/k for k in ('LICENSE','README.md','run.py')]
-for key in order+['samros']:
+for key in order:(out/(key+'.zip')).unlink(missing_ok=True)
+for key in ['samros']:
     base=kit if key=='samros' else kit/'agents'/key
     bundle(key,set(common+[p for p in base.rglob('*') if p.is_file() and p.suffix in ('.md','.txt')]))
 (out/'SHA256SUMS').write_text(''.join(hashlib.sha256(f.read_bytes()).hexdigest()+'  '+f.name+'\n' for f in sorted(out.glob('*.zip'))))

@@ -1,7 +1,7 @@
 'use strict';
 const glyph=(id,cls='ico')=>`<i aria-hidden="true" class="${cls}" style="--icon:url('/bots/icons/${id}.svg')"></i>`;
 let room='sam',day=localDate().slice(0,10),options={},threadKey='',lastFeed='';
-const brainName=()=>options[S.brain]||({codex:'ChatGPT · Codex',default:S.engine+' · studio',custom:'Custom AI'}[S.brain]||S.brain);
+const brainName=()=>options[S.brain]||(S.brain.startsWith('codex/')?'ChatGPT · '+S.brain.slice(6):'')||({codex:'ChatGPT · Fast',default:S.engine+' · studio',custom:'Custom AI'}[S.brain]||S.brain);
 const members=r=>JSON.parse(r.crew);
 const channelOptions=id=>items(S.channels.map(c=>option(c.id,c.name+' · '+c.platform,c.id===id)));
 const avatar=c=>S.logos[c.id]?`<img class="avatar" src="${esc(S.logos[c.id])}" alt="">`:`<strong class="avatar" style="--h:${(c.id*83)%360}">${esc(c.name.slice(0,2).toUpperCase())}</strong>`;
@@ -13,9 +13,9 @@ function discussion(){
  <small>Group chats</small>${items(S.rooms.map(r=>one(r.id,r.name,members(r).length+' agents',glyph('users'))))}
  <small>Direct messages</small>${items(Object.entries(roles).map(([k,r])=>one(k,r.name,r.title,icon(k))))}</section>
  <section class="conversation"><div class="between roomtitle"><div class="row">${team?glyph('users'):icon(room)}<div><h3>${esc(name)}</h3><p>${team?members(team).map(k=>roles[k].name).join(' → '):esc(roles[room].title)} · ${esc(channel(cid||1))}</p></div></div>
- ${button(brainName(),'chooseBrain')}</div>
+ <button data-do="chooseBrain">${modelIcon(S.brain)} ${esc(brainName())} ${glyph('chevron-down')}</button></div>
  <div id="feed"></div>
- <div class="write"><textarea maxlength="10000" id="brief" rows="2" aria-label="Message" placeholder="Message ${esc(name)}…"></textarea><div class="between"><small>${S.paused?'Schedules paused · messages will wait':team?'One response per member in order':'Enter to send · Shift + Enter for a new line'}</small><button class="primary" data-do="submitChat">Send ${glyph('send-horizontal')}</button></div></div></section></div>`;
+ <div class="write"><textarea maxlength="10000" id="brief" rows="2" aria-label="Message" placeholder="Message ${esc(name)}…"></textarea><div class="between"><small>${team?'One response per member in order':'Enter to send · Shift + Enter for a new line'}</small><button class="primary" data-do="submitChat">Send ${glyph('send-horizontal')}</button></div></div></section></div>`;
 }
 async function feed(){
  const key=room+':'+cid,el=$('feed');
@@ -30,9 +30,10 @@ async function feed(){
  el.innerHTML=items(messages.map(m=>{
    let s=last===m.id?'':`<div class="mine">${esc(m.brief)}</div>`;
    last=m.id;
-   if(!m.role)return s+`<p>${esc(m.status)} · ${when(m.due)}</p>`;
-   return s+`<div class="response">${icon(m.role,m.state==='running'?'thinking':'idle')}<div><b>${esc(roles[m.role].name)}</b><small>${when(m.due)}</small><div class="reply">${esc(m.result||(m.state==='running'?'Thinking…':m.state)).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>')}</div>${m.state==='done'?button('Save to library','export',m.job):''}</div></div>`;
+   if(!m.role)return s+`<p class="pending">${esc(m.status)} · ${when(m.due)}</p>`;
+   return s+`<div class="response ${['running','queued'].includes(m.state)?'pending':''}">${icon(m.role,m.state==='running'?'thinking':'idle')}<div><b>${esc(roles[m.role].name)}</b><small>${when(m.due)}</small><div class="reply">${esc(m.result||(m.state==='running'?'Thinking…':m.state)).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>')}</div>${m.state==='done'?button('Save to library','export',m.job):''}</div></div>`;
  }))||`<div class="welcome">${icon(roles[room]?room:'sam')}<h2>${roles[room]?'Hey, I’m '+esc(roles[room].name)+'.':esc(S.rooms.find(r=>r.id===room).name)}</h2><p>${roles[room]?esc(roles[room].task):'Send a message to start collaborating.'}</p></div>`;
+ document.querySelectorAll('.roomtitle samros-agent').forEach(a=>a.setAttribute('state',el.querySelector('.pending')?'thinking':'idle'));
  if(end)el.scrollTop=el.scrollHeight;
 }
 function notificationList(){
@@ -52,10 +53,10 @@ function planner(){
 const services=[
  ['Instagram','instagram','creator'],['YouTube','youtube','creator'],['Gmail','gmail','creator'],['Google Calendar','googlecalendar','creator'],['Google Drive','googledrive','creator'],
  ['WhatsApp Cloud','whatsapp','bridge'],['Discord','discord','bridge'],['Telegram','telegram','bridge'],
- ...Object.entries({'Slack':'hash','WeChat':'wechat','WeCom':'messages-square','Signal':'signal','Google Chat':'googlechat','Microsoft Teams':'video','Matrix':'matrix','Mattermost':'mattermost','LINE':'line','SMS':'smartphone','BlueBubbles':'message-circle','Email':'mail','IRC':'hash','ntfy':'ntfy','SimpleX':'network','Photon':'radio','Webhook':'webhook','A2A':'cable','Buzz':'radio','Raft':'network'}).map(([a,b])=>[a,b,'hermes'])];
+ ...Object.entries({'Slack':'slack','WeChat':'wechat','Signal':'signal','Google Chat':'googlechat','Microsoft Teams':'microsoftteams','Matrix':'matrix','Mattermost':'mattermost','LINE':'line','ntfy':'ntfy'}).map(([a,b])=>[a,b,'hermes'])];
 function connections(){
- return pane('AI brain',`<div class="between"><h2>${esc(brainName())}</h2>${button('Choose brain','chooseBrain','','primary')}</div><p>Direct and group chats use this provider. Scheduled drafts run through ${esc(S.engine)} locally. Cloud chats send your message, channel name, style and recent conversation to the selected provider. Private guide files stay local.</p><div class="row">${button('Use Ollama for schedules','engine','ollama')}${S.hermes?button('Use Hermes for schedules','engine','hermes'):''}</div>`)+
- pane('Connections',`<input id="searchApps" type="search" placeholder="Search messaging, social and productivity apps…"><div class="services">${items(services.map(([name,id,type],i)=>`<button class="service" data-do="service" data-key="${i}" style="--h:${(i*57+303)%360}">${glyph(id)}<span>${name}<small>${type==='creator'?'MCP · setup required':type==='bridge'?'Phone bridge · setup':name.startsWith('We')?'Hermes plugin · external':'Hermes gateway · external'}</small></span></button>`))}</div>`)+
+ return pane('AI brain',`<div class="between"><h2>${esc(brainName())}</h2>${button('Choose brain','chooseBrain','','primary')}</div><p>Direct and group chats use this provider. Workflow steps each have their own model. Cloud chats send your message, channel name, style and recent conversation to the selected provider. Private guide files stay local.</p><div class="row">${button('Use Ollama for schedules','engine','ollama')}${S.hermes?button('Use Hermes for schedules','engine','hermes'):''}</div>`)+
+ pane('Model providers',providersUI())+pane('Connections',`<input id="searchApps" type="search" placeholder="Search messaging, social and productivity apps…"><div class="services">${items(services.map(([name,id,type],i)=>`<button class="service" data-do="service" data-key="${i}" style="--h:${(i*57+303)%360}">${brand(id)}<span>${name}<small>${S.accounts.some(a=>a.service===name)?"Authorized":type==='creator'?'Account access':type==='bridge'?'Phone bridge · setup':name.startsWith('We')?'Hermes plugin · external':'Hermes gateway · external'}</small></span></button>`))}</div>`)+
  pane('Local MCP tools',`<p>Only run tools from servers you trust.</p>${button('Discover configured tools','mcp')}<div id="servers"></div>`);
 }
 function initStudio(){
@@ -64,7 +65,7 @@ function initStudio(){
    $('brief').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();document.querySelector('[data-do="submitChat"]').click();}};
    $('brief').focus();
  }
- if($('searchApps'))$('searchApps').oninput=()=>document.querySelectorAll('.service').forEach(b=>b.style.display=b.innerText.toLowerCase().includes(val('searchApps').toLowerCase())?'':'none');
+ if($('searchApps'))$('searchApps').oninput=()=>document.querySelectorAll('.service').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(val('searchApps').toLowerCase())?'':'none');
 }
 async function studioAction(op,key){
  switch(op){
@@ -77,15 +78,11 @@ async function studioAction(op,key){
  }
  case 'chooseBrain':
  options=(await api('brains')).options;
- return modal(`<h2>Choose a chat brain</h2><p>ChatGPT uses Codex on this computer. Cloud models receive recent chat context and channel style. Your provider’s usage limits apply.</p>${items(Object.entries(options).map(([id,n])=>button((id===S.brain?'✓  ':'')+(id==='default'?'Studio default · '+S.engine:n),'setBrain',id)))}<p>To add another model, install it in Ollama or configure an HTTPS provider with an OpenAI-compatible chat endpoint.</p><a href="https://github.com/bandaripavanbabu/samros-bots#chat-providers">Provider setup ↗</a>`);
+ return modal(modelMenu());
  case 'setBrain':{
  const draft=$('brief')?.value;await api('brain',{value:key});close();await draw();if(draft&&$('brief'))$('brief').value=draft;return;
  }
- case 'service':{
- const [name,id,type]=services[+key];
- const guide=name==='Instagram'?'Use a professional Instagram account. Authorize your Meta app with Instagram Login and grant basic access and content publishing. Configure IG_USER_ID, IG_GRAPH_VERSION and IG_TOKEN outside SAMROS. Add creator_tools.py to MCP, then discover tools. Prepare a Reel with a reachable HTTPS video, check its status and confirm the destination ID before publishing. For read-only views, use the username as the channel name. Follow the Instagram instructions for the per-channel environment variables, then choose Sync views in Channels.':type==='creator'?'Authorize a Google Desktop OAuth client and configure creator_tools.py as a local MCP server.':type==='bridge'?'Run the matching SAMROS bridge with your allowed sender ID and provider credentials. Keep your computer awake.':'This is an external Hermes integration. Set it up in the Hermes gateway. Messages there do not sync into SAMROS chats.';
- const url=name==='Instagram'?'https://github.com/bandaripavanbabu/samros-bots#instagram':type==='hermes'?'https://hermesagent.com/docs/user-guide/messaging/'+(name==='WeChat'?'weixin':''):'https://github.com/bandaripavanbabu/samros-bots#'+(type==='bridge'?'phone-bridges':'optional-mcp-tools');
- return modal(`<h2>${glyph(id)} ${name}</h2><p>${guide}</p><a href="${url}">Open setup guide ↗</a>`);}
+ case 'service':return appConnect(key);
  case 'markAll':await api('seen',{ids:S.alerts.map(a=>a.id)});return draw();
  case 'readAlert':{
  const a=S.alerts.find(a=>a.id===key);await api('seen',{ids:[key]});await draw();if(S.jobs.some(j=>j.id===key))return action('inspect',key);return modal('<h3>'+esc(a.role)+'</h3><p>'+esc(a.brief)+'</p>');}

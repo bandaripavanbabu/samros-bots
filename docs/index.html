@@ -1,74 +1,38 @@
 <!doctype html>
-<html lang="en" data-theme="light"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SAMROS — Your creative crew, on your computer</title>
-<meta name="description" content="Talk to Sam and put 14 open-source creative agents to work on your own computer. Plan edits, draft captions and build your next release.">
-<link rel="stylesheet" href="bots/tokens.css"><link rel="stylesheet" href="bots/style.css">
-<script defer src="bots/cast.js"></script><script defer src="bots/app.js"></script><style>
-body:after{content:none}
-.paper{position:fixed;inset:0;opacity:.17;pointer-events:none;z-index:50;mix-blend-mode:multiply}
-[data-theme=dark] .paper{mix-blend-mode:screen;opacity:.10}
-[data-theme=dark] .brandmark{content:normal}
-[data-theme=dark] .brandmark stop:first-child{stop-color:#d8c3ff}
-[data-theme=dark] .brandmark stop:last-child{stop-color:#f3edff}
-</style></head>
+<html lang="en" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAMROS — Your AI crew for creative work</title>
+<meta name="description" content="Bring 14 creative agents to your desktop. Chat with Sam, switch AI models and schedule content workflows. Free and open source.">
+<link rel="stylesheet" href="bots/tokens.css"><link rel="stylesheet" href="bots/launch4.css">
+<script defer src="bots/launch4.js"></script></head>
 <body>
-<svg class="paper" aria-hidden="true" width="100%" height="100%"><defs><filter id="dust"><feTurbulence type="fractalNoise" baseFrequency=".78" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><pattern id="paper" width="180" height="180" patternUnits="userSpaceOnUse"><rect width="180" height="180" filter="url(#dust)" opacity=".86"/></pattern></defs><rect width="100%" height="100%" fill="url(#paper)"/></svg>
-<header><a class="logo" href="#"><svg aria-hidden="true" class="brandmark" xmlns="http://www.w3.org/2000/svg" width="232" height="164" viewBox="0 0 232 164"><title>Grrape - symbol - Violet After Hours / light</title><defs><linearGradient id="brand-blend" x1="25%" y1="0" x2="58%" y2="0"><stop stop-color="#6937D3"/><stop offset="1" stop-color="#24123D"/></linearGradient></defs><path d="M12 40H64C96 40 80 0 112 0H220C226.627 0 232 5.373 232 12V32C232 38.627 226.627 44 220 44H112C80 44 96 84 64 84H12C5.373 84 0 78.627 0 72V52C0 45.373 5.373 40 12 40Z M12 120H64C96 120 80 80 112 80H220C226.627 80 232 85.373 232 92V112C232 118.627 226.627 124 220 124H112C80 124 96 164 64 164H12C5.373 164 0 158.627 0 152V132C0 125.373 5.373 120 12 120Z" fill="url(#brand-blend)"/></svg>samros</a>
-<nav><a href="#studio">Workspace</a><a href="#library">Agents</a><a href="#connect">Connect</a></nav>
-<nav><a href="https://github.com/bandaripavanbabu/samros-bots">GitHub ↗</a><button id="theme" aria-label="Switch theme">◐</button><a href="#setup" class="pill">Get the app ↓</a></nav></header>
+<header><a href="#" class="word"><samros-agent agent="sam" state="idle" track="pointer"></samros-agent>samros</a>
+<nav><a href="#studio" data-t="studio">Workspace</a><a href="#crew" data-t="crew">Agents</a><a href="#compare" data-t="compare">Compare</a><a href="#pricing" data-t="pricing">Pricing</a><a href="#resources" data-t="resources">Resources</a></nav>
+<div class="row actions"><a class="git" href="https://github.com/bandaripavanbabu/samros-bots" aria-label="GitHub"><span data-logo="github"></span><span>GitHub</span></a><button id="mode" aria-label="Toggle light and dark theme" data-logo="sun"></button><select id="language" aria-label="Language"><option value="en">EN</option><option value="es">ES</option><option value="hi">हिंदी</option></select><a class="pill" href="#download" data-t="download">Download</a></div></header>
 <main>
 <section class="hero">
-<div class="press" aria-hidden="true"><div class="gridlines"></div><div class="screenprint"></div><div class="seal">✳</div><div class="proof">SAMROS&nbsp; / &nbsp;CREATOR KIT &nbsp; 01</div></div>
-<div class="copy"><small><b class="dot"></b> OPEN SOURCE &nbsp; / &nbsp; BUILT FOR CREATORS</small>
-<h1>Hey, Sam.<br><i>Let’s <span class="swash">create.</span></i></h1>
-<p>Sam leads a team of 14. Plan a series, shape the edit and manage your channels from a private desktop workspace.</p>
-<div class="actions"><a class="pill" href="#studio">Try the demo <span>↗</span></a><a class="link" href="#library">Explore agents ↓</a></div></div>
-<div class="orb"><div class="orbit"></div><div class="orbit second"></div>
-<canvas id="sphere" aria-label="Sam, an interactive three-dimensional particle character"></canvas>
-<button class="moon first" data-agent="echo"><b>≋</b> Echo <em>Captions</em></button>
-<button class="moon next" data-agent="rhea"><b>✂</b> Rhea <em>Editor</em></button>
-<button class="moon last" data-agent="pax"><b>↗</b> Pax <em>Analytics</em></button>
-<span class="caption">01 / SAM &nbsp; • &nbsp; PRODUCER</span></div>
-<div class="baseline"><span>01 &nbsp; / &nbsp; THE CREW</span><a href="#studio">Scroll to direct ↓</a><span>LOCAL AI &nbsp; • &nbsp; MIT</span></div></section>
-<section class="cast"><div class="tools"><div><small>THE CAST &nbsp; / &nbsp; 14</small><p id="preview" aria-live="polite">Select an agent to see them work.</p></div>
-<div class="moves"><button id="wake">Wake Sam</button><button data-move="listening">Listen</button><button data-move="thinking">Think</button><button data-move="working">Work</button><button data-move="celebrate">Celebrate</button></div></div><div id="parade"></div></section>
-<section id="studio" class="block">
-<small>02 &nbsp; / &nbsp; THE WORKSPACE</small><h2>Give Sam <i>the brief.</i></h2>
-<div class="desk"><aside><strong>Workspace</strong><p id="mode">Interactive demo</p><div id="people"></div></aside>
-<div class="room"><div class="bar"><strong id="who">Sam</strong><span id="status">Example conversation</span><button id="clear">Clear</button></div>
-<div id="log" role="log" aria-live="polite"></div>
-<div id="starters"><button>Plan a podcast launch</button><button>Find a hook</button><button>Write captions</button></div>
-<form id="compose"><label id="chain" hidden><input type="checkbox" id="follow"> Include previous chat with this agent</label><textarea id="input" maxlength="5000" aria-label="Message or task" placeholder="Ask Sam or assign a task…" required></textarea>
-<div class="bar"><select id="assign" aria-label="Assign to agent"></select><button id="send" class="pill">Send ↑</button></div></form>
-<div id="hint">Try a sample brief or <a href="#setup">install the local app</a> for AI replies.</div></div>
-<div class="jobs"><strong>Task history</strong><p id="empty">Your assigned work will appear here.</p><div id="tasks"></div></div></div></section>
-<section id="library" class="block"><small>03 &nbsp; / &nbsp; THE DIRECTORY</small>
-<h2>Pick your <i>specialist.</i></h2><div class="tools"><nav id="filters"></nav><input id="query" type="search" placeholder="Search agents and skills" aria-label="Search agents and skills"></div>
-<div id="cards"></div><p id="message" role="status">Loading the team…</p></section>
-<section id="connect" class="block"><small>04 &nbsp; / &nbsp; REMOTE CONTROL</small><h2>Out for a walk.<br><i>Still directing.</i></h2>
-<p>Send a private message from your phone. Your computer needs to be awake, online and running the matching bridge.</p>
-<div class="channels">
-<details><summary>Discord <span>＋</span></summary><p>Create a bot, invite it to a private server and allow your Discord user ID. Start the bridge on your computer and DM the bot.</p><a href="https://discord.com/developers/applications">Create bot ↗</a></details>
-<details><summary>Telegram <span>＋</span></summary><p>Use BotFather to create a bot. Start the bridge with your numeric Telegram ID and bot token. Send a private message to begin.</p><a href="https://t.me/BotFather">Open BotFather ↗</a></details>
-<details><summary>WhatsApp <span>＋</span></summary><p>Requires a WhatsApp Business Cloud API number, a Meta app and a public HTTPS webhook for the separate bridge. Keep the workspace private.</p><a href="https://developers.facebook.com/apps/">Meta setup ↗</a></details>
-</div><a class="link" href="https://github.com/bandaripavanbabu/samros-bots#phone-bridges">Bridge instructions ↗</a></section>
-<section id="setup" class="block"><small>05 &nbsp; / &nbsp; INSTALL</small><h2>Bring the team <i>home.</i></h2>
-<p>For the Apple Silicon Mac beta, install Python 3.10+ and <a href="https://ollama.com/">Ollama</a>. Run the first command, then open SAMROS.app. The beta is ad hoc signed and unnotarized. To run from source, extract the source ZIP and run both commands in its folder.</p>
-<pre>ollama pull qwen3:4b
-python3 launch.py</pre><p>Open http://127.0.0.1:8765/desktop.html in your browser. Model downloads require disk space. Messaging providers may charge for use.</p>
-<div class="actions"><a class="pill" href="https://github.com/bandaripavanbabu/samros-bots/releases/download/v0.3.0/SAMROS-Mac.zip">Mac beta ↓</a><a href="https://github.com/bandaripavanbabu/samros-bots/archive/refs/heads/main.zip">Source ↓</a>
-<a href="bots/samros.zip" download>All skills ↓</a><a href="bots/SHA256SUMS">Checksums</a></div></section>
-</main><footer class="end">SAMROS / Open source <a href="#">Back to top ↑</a></footer>
-<dialog><form method="dialog"><button aria-label="Close">×</button></form>
-<small id="tag"></small><h2 id="name"></h2><p id="task"></p><pre id="method"></pre><p id="guides"></p>
-<label id="private" hidden>Private reference for this local draft<select id="guide"></select></label>
-<details><summary>Client style memory</summary>
-<p>Saved only in this browser for this bot and client. Use a private device. Never save secrets.</p>
-<label>Client nickname <input id="client" maxlength="60" placeholder="e.g. studio-one"></label>
-<textarea aria-label="Style preference" id="preference" maxlength="800" placeholder="Always use British spelling…"></textarea>
-<div class="actions"><button id="remember" class="pill">Save preference</button><button id="forget">Forget</button></div>
-<p id="memory-status" role="status"></p></details>
-<label for="brief">Your brief</label><textarea id="brief" placeholder="Paste a transcript, timestamps or campaign goals…"></textarea>
-<div class="actions"><button class="pill" id="copy">Copy AI prompt</button><button class="pill" id="run" hidden>Draft on this Mac</button><a id="kit" download>Get kit ↓</a></div>
-<pre id="answer" aria-live="polite"></pre></dialog></body></html>
+<div class="aurora" aria-hidden="true"><div class="arc"></div><div class="arc second"></div><div class="beam"></div></div>
+<a class="version" href="https://github.com/bandaripavanbabu/samros-bots/releases/tag/v0.4.0"><i></i> STUDIO 0.4 &nbsp; / &nbsp; MAC BETA ↗</a>
+<h1><span data-t="meet">Meet</span> <samros-agent id="star" agent="sam" state="idle" track="pointer" tabindex="0" role="button" aria-label="Wake Sam"></samros-agent> Samros</h1>
+<p data-t="lead">Bring your AI to a crew of 14 creative agents. Find the hook, shape the edit and plan your next release together.</p>
+<div class="models"><span data-logo="openai">ChatGPT</span><span data-logo="claude-color">Claude</span><span data-logo="grok">Grok</span><span data-logo="perplexity-color">Perplexity</span><span data-logo="ollama">Ollama</span></div>
+<div class="cta"><a class="pill" data-mac href="#download"><span data-logo="download"></span><span data-t="mac">Download for Mac</span></a><a class="outline" href="https://github.com/bandaripavanbabu/samros-bots/issues/new" data-t="contact">Contact us ↗</a></div>
+<small data-t="note">Free · Apple Silicon · Bring your own model or API access</small>
+</section>
+<section id="studio">
+<div class="screen"><div class="bar"><i></i><i></i><i></i><b>SAMROS &nbsp; / &nbsp; STUDIO</b></div><canvas width="1290" height="864" aria-label="SAMROS desktop app preview"></canvas></div>
+<div class="tabs" role="group" aria-label="Preview"><button data-page="0" aria-pressed="true" data-t="chat">Chat</button><button data-page="1" data-t="work">Workflows</button><button data-page="2" data-t="apps">Connections</button></div>
+</section>
+<section class="block" id="crew"><small>01 / 14</small><h2 data-t="heading">One download. The entire crew.</h2>
+<div class="theatre"><div><samros-agent agent="sam" state="idle" track="pointer" id="performer"></samros-agent><h3 id="actor">Sam</h3><p id="role"></p>
+<div class="type"><input id="motion" placeholder="Type to see Sam react" maxlength="160" autocomplete="off"><button id="wake" aria-label="Preview thinking animation" data-logo="sparkles"></button></div><small data-t="motion">Animation preview · stays in your browser</small></div>
+<div id="roster"></div></div></section>
+<section class="block" id="compare"><small>02 / STUDIO</small><h2 data-t="compareTitle">Choose how you work.</h2><div class="tiles" id="choices"></div></section>
+<section id="pricing" class="block"><small>03 / PRICING</small><h2 data-t="free">Free for creators and teams.</h2><p data-t="terms">All 14 agents and skills come together. Each installation has its own workspace. Cloud models and third-party services may charge separately.</p></section>
+<section class="block" id="download"><small>04 / DOWNLOAD</small><h2 data-t="install">Bring Sam home.</h2><div class="tiles">
+<a data-mac href="#download"><span data-logo="download"></span><h3>macOS ↘</h3><p data-t="beta">Apple Silicon beta · Python 3.10+ · Ad hoc signed, unnotarized</p></a>
+<a href="https://github.com/bandaripavanbabu/samros-bots/archive/refs/heads/main.zip"><span data-logo="github"></span><h3>Windows / Linux ↘</h3><p data-t="source">Source ZIP · Run the local Python app in your browser</p></a>
+<a href="https://github.com/bandaripavanbabu/samros-bots#desktop"><span data-logo="book-open"></span><h3 data-t="start">Getting started ↗</h3><p data-t="setup">Install Ollama or sign in through Codex. Configure optional services.</p></a>
+</div></section>
+</main><footer id="resources"><strong>SAMROS</strong><a href="https://github.com/bandaripavanbabu/samros-bots">GitHub ↗</a><a href="https://github.com/bandaripavanbabu/samros-bots/blob/main/LICENSE">MIT</a><a href="https://github.com/bandaripavanbabu/samros-bots/releases" data-t="releases">Releases</a><a href="https://github.com/bandaripavanbabu/samros-bots/issues/new" data-t="contact">Contact us ↗</a></footer>
+</body></html>

@@ -1,6 +1,6 @@
-"""Loopback-only workspace. Jobs run serially and survive navigation and restarts."""
+"""Loopback-only workspace. Chat and scheduled work run independently and survive navigation and restarts."""
 import json
-import runtime,studio
+import runtime,studio,providers
 import control
 import hashlib
 import subprocess
@@ -51,7 +51,7 @@ def submit(role: str, text: str, source: str = 'web', external: str = '', guide:
 
 
 def generate(job: dict) -> str:
-    """A single fixed local model with no shell, browser or file tools."""
+    """Route the job to the configured provider or local media step."""
     role = ROLES[job['role']]
     context = ''
     brief = job['brief']
@@ -75,8 +75,12 @@ def generate(job: dict) -> str:
               'Mark visuals unknown without frames. Use this workflow when relevant.\n'+role['method'])
     if job.get('conversation'):
         system=system.replace('Provide the actual creative deliverable in 3 to 7 concrete lines.', 'Talk naturally. Use the conversation for continuity. Match the length to the request and contribute only your own role.')
-    if job.get('engine') in ('codex','custom'):
-        return studio.answer(job['engine'],system,brief)
+    node=job.get('node',{})
+    if node.get('kind')=='video':
+        return 'Vertical clip in Library: '+control.tool(dict(op='vertical',name=node['file'],start=0,end=node['length']))['result']
+    if node.get('kind')=='review':return 'Ready for manual publishing review. No upload has occurred.\n'+brief[-3000:]
+    if providers.cloud(job.get('engine','')):
+        return studio.answer(job['engine'],system,brief,job.get('emit',lambda text:None),job.get('conversation',False))
     schema = {'type':'object','properties':{'deliverable':{'type':'array','items':{'type':'string'}}},'required':['deliverable']}
     payload = dict(model=os.environ.get('SAMROS_MODEL','qwen3:4b'), think=False, stream=False, format=schema,
                    options={'num_predict':1600,'num_ctx':16384,'temperature':0.3},
@@ -98,23 +102,31 @@ def generate(job: dict) -> str:
         conn.close()
 
 
-def work() -> None:
+def work(chat=False) -> None:
     """Resume unfinished local drafts. A cancelled job never returns a result."""
     with closing(db()) as c:
-        c.execute("update jobs set state='queued' where state='running'")
         while True:
-            control.tick(c)
-            row = c.execute("select * from jobs where state='queued' order by created limit 1").fetchone()
+            if not chat:control.tick(c)
+            row=c.execute("select * from jobs where state='queued' and (id in (select job from steps join chats on chats.plan=steps.plan))=? order by created limit 1",(chat,)).fetchone()
             if not row:
-                time.sleep(.4)
+                time.sleep(.12 if chat else .23)
                 continue
             if not c.execute("update jobs set state='running' where id=? and state='queued'",(row['id'],)).rowcount:
                 continue
             try:
                 job=control.enrich(c,dict(row))
+                last=0
+                def partial(text):
+                    nonlocal last
+                    if time.monotonic()-last>.10:
+                        c.execute("update jobs set result=? where id=? and state='running'",(text,row['id']))
+                        last=time.monotonic()
+                job['emit']=partial
+                c.execute('insert or replace into costs values(?,?,?,null,0)',(row['id'],job['engine'],time.time()))
                 result, state = generate(job), 'done'
             except Exception:
                 result, state = 'Reply failed. Check the selected brain, sign-in and connectivity, then retry.', 'failed'
+            c.execute('update costs set finished=?,chars=? where job=?',(time.time(),len(result),row['id']))
             c.execute("update jobs set state=?,result=? where id=? and state='running'",(state,result,row['id']))
 
 
@@ -196,7 +208,9 @@ def main() -> None:
         c.execute("""create table if not exists jobs(id text primary key,created real,role text,brief text,
             source text,external text,guide text,chat integer,state text,result text,unique(source,external))""")
         control.setup(c)
+        c.execute("update jobs set state='queued',result='' where state='running'")
     threading.Thread(target=work,daemon=True).start()
+    threading.Thread(target=work,args=(True,),daemon=True).start()
     print('Open http://'+HOST,flush=True)
     server.serve_forever()
 

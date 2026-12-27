@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Return to SAMROS</title><p>Returning to the desktop app…</p>
+<script>
+const q=new URLSearchParams(location.search);
+history.replaceState({},'',location.pathname);
+if(q.has('code')&&q.has('state'))location.replace("http://127.0.0.1:43631/?"+new URLSearchParams({code:q.get('code'),state:q.get('state')}));
+else document.querySelector('p').textContent='Instagram authorization cancelled.';
+</script>

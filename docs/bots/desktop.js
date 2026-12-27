@@ -8,10 +8,9 @@ const when=t=>new Date(t*1000).toLocaleString();
 const button=(text,action,arg='',cls='')=>`<button type="button" class="${cls}" data-do="${action}" data-key="${esc(arg)}">${esc(text)}</button>`;
 const option=(value,text,selected=false)=>`<option value="${esc(value)}" ${selected?'selected':''}>${esc(text)}</option>`;
 const icon=(key,state='idle')=>`<samros-agent agent="${esc(key)}" state="${state}" track="pointer"></samros-agent>`;
-const navIcons='house messages-square bell list-checks bot layers calendar-days workflow chart-column-big folder-open monitor brain store unplug activity'.split(' ');
-const screens={Home:'◉',Chat:'◌',Inbox:'✉',Tasks:'✓',Agents:'✦',Channels:'▤',Calendar:'▦',Automations:'↻',Analytics:'◫',Library:'▣',Computer:'⌘',Memory:'◇',Marketplace:'⊞',Connections:'⌁',Activity:'≡'};
-const groups={Home:'Workspace',Channels:'Distribution',Library:'Resources',Connections:'Settings'};
-let roles,S,tab='Home',cid=0,current='sam',toast,watch,ticket=0,offset=0;
+const screens={Chat:'messages-square',Threads:'messages-square',Inbox:'bell',Tasks:'list-checks',Channels:'layers',Calendar:'calendar-days',Automations:'workflow',Analytics:'chart-column-big',Library:'folder-open',Email:'mail',CRM:'contact',Computer:'monitor',Memory:'brain',Marketplace:'store',Connections:'unplug',Usage:'chart-pie',Activity:'activity'};
+const groups={Chat:'Workspace',Channels:'Distribution',Library:'Resources',Connections:'Settings'};
+let roles,S,tab='Chat',cid=0,current='sam',toast,watch,ticket=0,offset=0;
 const show=t=>{$('notice').textContent=t;$('notice').hidden=false;clearTimeout(toast);toast=setTimeout(()=>$('notice').hidden=true,5000);};
 const modal=html=>{$('detail').innerHTML=`<div class="stack">${html}</div>`;document.querySelector('dialog').showModal();};
 const close=()=>document.querySelector('dialog').close();
@@ -47,22 +46,23 @@ function composer(schedule=false){
 }
 function render(){
  const pending=S.jobs.filter(j=>j.state==='done'&&j.decision==='pending');
- const overview=stats([['Channels',cid?1:S.channels.length],['Queued',tally('queued')],['In progress',tally('running')],['Completed',tally('done')]]);
+ const overview=stats([['Channels',cid&&cid!==1?1:S.channels.length-1],['Queued',tally('queued')],['In progress',tally('running')],['Completed',tally('done')]]);
  const plans=S.plans.filter(p=>p.state==='scheduled').sort((a,b)=>a.due-b.due);
  switch(tab){
- case 'Home':return `<div class="panel lead"><div class="stack"><small>${esc(S.engine)} / Local studio</small><h2>Hey, I’m Sam.<br><i>What’s next?</i></h2><p>Start with a brief. I’ll organize the work and pass each draft to the next specialist.</p><div class="row">${link('Agents','Meet the team')}${link('Calendar','Schedule a brief')}</div></div>${icon('sam',tally('running')?'working':'idle')}</div>${overview}
- <div class="split">${pane('Recent work',jobs(S.jobs.slice(0,4)))}${pane('Next up',agenda(plans.slice(0,4))+link('Inbox',pending.length+' need review'))}</div>${pane('Your crew',crew())}`;
+ case 'Threads':return historyUI();
+ case 'Usage':return '<div id="usage" class="stack">Reading provider limits…</div>';
+ case 'CRM':return contacts();
+ case 'Email':return pane('Gmail',S.accounts.some(a=>a.service==='Gmail')?button('Refresh inbox','vMail')+'<div id="mail"></div>':button('Connect Gmail','service',2));
  case 'Chat':return discussion();
  case 'Inbox':return notificationList()+pane('Drafts for review',jobs(pending))+pane('Phone and bridge replies',jobs(S.jobs.filter(j=>!['web','studio'].includes(j.source))));
  case 'Tasks':return overview+pane('Recent 100 tasks',jobs(S.jobs));
- case 'Agents':return `<div class="cards">${items(Object.entries(roles).map(([k,r])=>pane(r.name,icon(k,'working')+`<small>${esc(r.title)}</small><p>${esc(r.task)}</p>${button('Message '+r.name,'talk',k)}`)))}</div>`;
- case 'Channels':return pane('Register channels',`<p>Import channel names, one per line. This creates local workspaces. Account access is managed in Connections.</p><select id="platform">${items(['YouTube','Instagram','TikTok','LinkedIn','Facebook','Podcast','Other'].map(p=>option(p,p)))}</select><textarea id="names" placeholder="Channel names"></textarea>${button('Import channels','channels')}`)+pane('Batch drafts',`<p>Review the filtered channel names below. Run one local assignment per channel at one-minute intervals. No uploads.</p><select id="batchrole">${roleOptions('sam')}</select><textarea id="batchbrief" placeholder="Common brief for the filtered channels"></textarea>${button('Review batch','batch')}`)+pane('Directory · '+S.channels.length,'<input id="find" type="search" placeholder="Filter channels"><div id="directory"></div>');
+ case 'Channels':return S.channels.length===1?emptyChannels():button('+ Add channels','vChannels')+pane('Directory · '+(S.channels.length-1),'<input id="find" type="search" placeholder="Filter channels"><div id="directory"></div>');
  case 'Calendar':return planner();
- case 'Automations':return `<div class="between"><p>${S.waiting} scheduled across all channels · showing up to 200 plans. Pausing stops new steps. Queued work can finish.</p>${button(S.paused?'Resume all schedules':'Pause all schedules','pause')}</div><div class="split">${composer(true)}${pane('Draft schedule',`<p>This computer must be awake. Schedules never publish automatically.</p>${agenda(S.plans.slice().sort((a,b)=>a.due-b.due))}`)}</div>`;
+ case 'Automations':return board();
  case 'Analytics':{
  const series=S.metrics.slice(0,14).reverse(),max=Math.max(...series.map(r=>r.views),1);
  const total=k=>series.reduce((a,b)=>a+b[k],0);
- return pane('Video log · '+(cid?esc(channel(cid)):'All channels'),stats([['Videos',S.videos.length],['Logged views',S.videos.reduce((n,v)=>n+v.views,0)],['Channels',new Set(S.videos.map(v=>v.cid)).size]])+link('Calendar','View publications'))+stats([['Daily views',total('views')],['Engagements',total('engaged')],['Days reported',series.length],['Completed drafts',tally('done')]])+
+ return overview+pane('Video log · '+(cid?esc(channel(cid)):'All channels'),stats([['Videos',S.videos.length],['Logged views',S.videos.reduce((n,v)=>n+v.views,0)],['Channels',new Set(S.videos.map(v=>v.cid)).size]])+link('Calendar','View publications'))+stats([['Daily views',total('views')],['Engagements',total('engaged')],['Days reported',series.length],['Completed drafts',tally('done')]])+
  pane('Views · latest 14 reported days',series.length?`<div class="bars">${items(series.map(r=>`<div><small>${number(r.views)}</small><i style="height:${r.views/max*80}%"></i><small>${r.day.slice(5)}</small></div>`))}</div>`:'<p>Add daily readings to chart channel performance.</p>')+
  pane('Daily reading',`<p>Choose a channel above. Saving again replaces the reading for that day.</p><div class="row"><input id="day" type="date" value="${localDate().slice(0,10)}"><input id="views" type="number" min="0" placeholder="Views"><input id="engaged" type="number" min="0" placeholder="Engagements">${button('Save','metric')}</div>`);
  }
@@ -73,26 +73,28 @@ function render(){
  case 'Activity':return pane('Recent device activity',items(S.events.map(e=>`<div class="cell"><span>${esc(e.action)} · ${esc(e.item)}<small>${when(e.at)}</small></span></div>`))||'<p>No actions yet.</p>');
  }
 }
+function channelForm(){return pane('Register channels',`<p>Import channel names, one per line. This creates local workspaces. Account access is managed in Connections.</p><select id="platform">${items(['YouTube','Instagram','TikTok','LinkedIn','Facebook','Podcast','Other'].map(p=>option(p,p)))}</select><textarea id="names" placeholder="Channel names"></textarea>${button('Import channels','channels')}`)}
 function directory(){
- const matches=S.channels.filter(c=>(c.platform+' '+c.name).toLowerCase().includes(val('find').toLowerCase()));
+ const matches=S.channels.filter(c=>c.id!==1&&(c.platform+' '+c.name).toLowerCase().includes(val('find').toLowerCase()));
  $('directory').innerHTML=`<div class="between"><p>${matches.length} channels</p><div class="row">${offset?button('Previous','page',-50):''}${offset+50<matches.length?button('More','page',50):''}</div></div>`+items(matches.slice(offset,offset+50).map(c=>`<div class="cell">${avatar(c)}<span>${esc(c.name)}<small>${esc(c.platform)}</small></span>${(c.platform==='Instagram'?button('Sync views','syncInstagram',c.id):'')+button('Logo','logo',c.id)+button('Open','scope',c.id)}</div>`));
 }
 async function draw(){
  const id=++ticket;
- clearInterval(watch);
- tab=Object.hasOwn(screens,location.hash.slice(1))?location.hash.slice(1):'Home';
+ clearInterval(watch);clearInterval(window.chatWatch);
+ tab=Object.hasOwn(screens,location.hash.slice(1))?location.hash.slice(1):'Chat';
  const data=await api('state');
  if(id!==ticket)return;
  S=data;
  $('title').textContent=tab;
  $('location').textContent=cid?channel(cid):'All channels';
- $('menu').innerHTML=items(Object.entries(screens).map(([k,v])=>(groups[k]?`<small>${groups[k]}</small>`:'')+`<a href="#${k}" class="${k===tab?'active':''}">${glyph(navIcons[Object.keys(screens).indexOf(k)])}${k}${k==='Inbox'&&S.alerts.length?'<em>'+S.alerts.length+'</em>':''}</a>`));
+ $('menu').innerHTML=items(Object.entries(screens).map(([k,v])=>(groups[k]?`<small>${groups[k]}</small>`:'')+`<a href="#${k}" class="${k===tab?'active':''}">${glyph(v)}${k}${k==='Inbox'&&S.alerts.length?'<em>'+S.alerts.length+'</em>':''}</a>`));
  $('channel').innerHTML=option(0,'All channels')+items(S.channels.map(c=>option(c.id,c.name+' · '+c.platform,c.id===cid)));
  document.body.classList.toggle('inchat',tab==='Chat');
- $('view').innerHTML=render();initStudio();
+ $('view').innerHTML=render();initStudio();init4();
  if($('find')){offset=0;directory();$('find').oninput=()=>{offset=0;directory();};}
  if($('flow'))$('flow').onchange=()=>{$('agentLabel').hidden=val('flow')!=='solo';};
- if(['Chat','Tasks','Home','Inbox'].includes(tab)){
+ if(tab==='Chat')window.chatWatch=setInterval(()=>{if(!document.hidden&&document.querySelector('#feed .pending'))feed().catch(()=>{});},240);
+ if(['Chat','Tasks','Inbox'].includes(tab)){
    let busy=false;
    watch=setInterval(async()=>{
      if(busy||document.hidden||document.querySelector('dialog').open)return;
@@ -110,7 +112,7 @@ async function draw(){
          }else $('view').innerHTML=render();
        }
      }catch{show('Workspace offline');}finally{busy=false;}
-   },2500);
+   },tab==='Chat'?1100:2500);
  }
 }
 async function go(page){
@@ -118,13 +120,14 @@ async function go(page){
  if(tab===page)await draw();else location.hash=page;
 }
 async function action(op,key,b){
+ if(op.startsWith('v'))return vAction(op,key);
  if('openRoom makeRoom createRoom submitChat chooseBrain setBrain service markAll readAlert date month addVideo saveVideo removeVideo logo saveLogo'.split(' ').includes(op))return studioAction(op,key);
  if(op==='syncInstagram'){
    if(!confirm('Refresh recent video views for '+channel(+key)+' using its configured Instagram account?'))return;
    const r=await api(op,{cid:+key});cid=+key;show(r.result);return go('Calendar');
  }
  if(op==='refresh')return draw();
- if(op==='scope'){cid=+key;return go('Home');}
+ if(op==='scope'){cid=+key;return go('Chat');}
  if(op==='page'){offset=Math.max(0,offset+Number(key));return directory();}
  if(op==='talk'){current=room=key;return go('Chat');}
  if(op==='inspect'){
@@ -184,7 +187,7 @@ async function action(op,key,b){
  if(op==='channels'){
    const list=val('names').split('\n'),platform=val('platform');
    for(let i=0;i<list.length;i+=800)await api('channels',{names:list.slice(i,i+800).join('\n'),platform});
-   show('Channel directory updated');return draw();
+   close();show('Channel directory updated');return draw();
  }
  if(op==='engine')args={value:key};
  if(op==='remove')args=JSON.parse(key);
@@ -195,7 +198,7 @@ async function action(op,key,b){
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-do]');if(!b)return;
  b.disabled=true;
- try{await action(b.dataset.do,b.dataset.key,b);}catch(err){if($('output'))$('output').textContent=err.message;else show(err.message);}finally{b.disabled=false;}
+ try{await action(b.dataset.do,b.dataset.key,b);}catch(err){if($('output'))$('output').textContent=err.message;else if(document.querySelector('dialog').open){$('detail').querySelector('.issue')?.remove();$('detail').insertAdjacentHTML('beforeend','<p class="issue">'+esc(err.message)+'</p>');}else show(err.message);}finally{b.disabled=false;}
 });
 $('channel').onchange=async e=>{cid=+e.target.value;await draw();};
 $('mode').onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';localStorage.studioTheme=document.documentElement.dataset.theme;};

@@ -1,9 +1,11 @@
 """Studio conversations, model selection, notifications and publication ledger."""
 from pathlib import Path
+import flows,providers
 import datetime,json,os,shutil,subprocess,tempfile,time,uuid,re,urllib.request,urllib.parse,zipfile
 
 CODEX=shutil.which('codex') or '/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex'
 def setup(c):
+    flows.setup(c)
     c.executescript("""
     create table if not exists rooms(id text primary key,name text,crew text);
     create table if not exists chats(plan text primary key,room text,model text);
@@ -18,24 +20,22 @@ def setup(c):
     c.execute("insert or ignore into prefs values('brain','default')")
 def brains():
     models={'default':'Studio default'}
-    if Path(CODEX).is_file(): models['codex']='ChatGPT · Codex'
+    if Path(CODEX).is_file():
+        models['codex']='ChatGPT · Fast'
+        models.update(flows.options())
+    for provider,(env,_) in providers.CLOUD.items():
+        name=os.environ.get('SAMROS_'+provider.upper()+'_MODEL')
+        if os.environ.get(env) and name:models[provider+'/'+name]=provider.title()+' · '+name
+    for provider,(name,_) in providers.SESSION.items():models[provider+'/'+name]=provider.title()+' · '+name
     if os.getenv('SAMROS_AI_URL') and os.getenv('SAMROS_AI_MODEL'):models['custom']=os.environ['SAMROS_AI_MODEL']
     try:
         with urllib.request.urlopen('http://127.0.0.1:11434/api/tags',timeout=1) as r:
             for m in json.load(r)['models']:models['local/'+m['name']]='Ollama · '+m['name']
     except (OSError,ValueError,KeyError):pass
     return models
-def answer(engine,system,brief):
-    if engine=='codex':
-        with tempfile.TemporaryDirectory() as tmp:
-            out=Path(tmp)/'reply'
-            cmd=[CODEX,'exec','--ephemeral','--ignore-user-config','--skip-git-repo-check','--sandbox','read-only']
-            for flag in ('features.shell_tool=false','features.apps=false','features.multi_agent=false','features.plugins=false','web_search="disabled"'):
-                cmd.extend(['-c',flag])
-            cmd.extend(['-o',str(out),'-'])
-            env={k:os.environ[k] for k in ['HOME','PATH','LANG','TMPDIR','CODEX_HOME'] if k in os.environ}
-            subprocess.run(cmd,input=system+'\nRespond as a conversational assistant. Use no tools or files. Reply only to this message:\n'+brief,cwd=tmp,env=env,text=True,timeout=210,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-            return out.read_text().strip()
+def answer(engine,system,brief,emit,agent=False):
+    if engine.split('/')[0]=='codex':return (providers.rpc if agent else providers.scheduled).reply(engine.partition('/')[2],system,brief,emit)
+    if engine.split('/')[0] in providers.CLOUD:return providers.remote(engine,system,brief)
     url=os.environ['SAMROS_AI_URL']
     if urllib.parse.urlsplit(url).scheme!='https':raise ValueError('Use HTTPS')
     req=urllib.request.Request(url,json.dumps(dict(model=os.environ['SAMROS_AI_MODEL'],messages=[dict(role='system',content=system),dict(role='user',content=brief)])).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+os.environ['SAMROS_AI_KEY']})
@@ -44,7 +44,7 @@ def state(c,cid):
     def rows(q,args=()):return [dict(x) for x in c.execute(q,args)]
     where=' where cid=?' if cid else ''
     args=(cid,) if cid else ()
-    return dict(brain=c.execute("select v from prefs where k='brain'").fetchone()[0],
+    return dict(ready={'Instagram':(Path.home()/'.samros/instagram-client.json').is_file(),'Google':(Path.home()/'.samros/google-client.json').is_file(),'Discord':os.getenv('DISCORD_CLIENT_ID','')},accounts=[dict(r) for r in c.execute('select * from accounts')],contacts=[dict(r) for r in c.execute('select * from crm order by name')],threads=rows('''select t.room,p.cid,p.brief,max(p.due) stamp from chats t join plans p on p.id=t.plan group by t.room,p.cid order by stamp desc limit 80'''),brain=c.execute("select v from prefs where k='brain'").fetchone()[0],
       rooms=rows('select * from rooms order by rowid'),logos=dict(c.execute('select cid,data from logos')),
       videos=rows('select * from videos'+where+' order by day desc',args),
       alerts=rows("""select j.id,j.role,j.state,j.created,j.brief,s.cid from jobs j left join steps s on s.job=j.id
@@ -63,6 +63,16 @@ def handle(c,d,roles):
     cid=int(d.get('cid',0)) or 1
     if not c.execute('select 1 from channels where id=?',(cid,)).fetchone():raise ValueError('Select a channel')
     room=d.get('room','sam')
+    if op=='newContact':
+        if not d['name'].strip() or '@' not in d['email']:raise ValueError('Enter name and email')
+        c.execute('insert or replace into crm values(?,?,?,?)',(d.get('id') or uuid.uuid4().hex,d['name'][:100],d['email'][:200],d['stage'][:32]))
+        return {}
+    if op=='usage':return flows.stats(c)
+    if op=='workflow':return flows.create(c,d,roles,brains())
+    if op=='design':return flows.design(d,roles,brains())
+    if op=='connect':
+        import signin
+        return signin.begin(c,d)
     if op=='brains':return dict(options=brains())
     if op=='thread':
         rows=c.execute("""select p.id,p.brief,p.due,p.state as status,j.role,j.state,j.result,j.id as job,s.seq,t.model
@@ -117,6 +127,12 @@ def sync_instagram(c,cid):
     account=os.getenv(label+'ID','')
     token=os.getenv(label+'TOKEN','')
     version=os.getenv('IG_GRAPH_VERSION','')
+    saved=c.execute("select uid from accounts where service='Instagram' and lower(label)=lower(?)",(channel[0],)).fetchone()
+    if saved:
+        import signin
+        account=saved[0]
+        grant=signin.helper('readInstagram',dict(id=account))
+        token,version=grant['token'],grant['version']
     if not (re.fullmatch(r'\d+',account) and token and re.fullmatch(r'v\d+\.\d+',version)):
         raise ValueError('Set '+label+'ID, '+label+'TOKEN and IG_GRAPH_VERSION before starting the service.')
     def get(endpoint,**fields):

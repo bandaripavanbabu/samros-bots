@@ -28,4 +28,29 @@ class StudioChecks(_Base):
             for _ in range(2):self.call('syncInstagram',cid=2)
         self.assertEqual([r['views'] for r in self.call('state',cid=2)['videos']],[600])
         self.assertFalse(self.call('state',cid=1)['videos'])
+
+class ModelWorkflows(_Base):
+    def test_workflow_carries_model_and_keeps_guides_local(self):
+        import flows
+        self.call('install',role='sam',name='style',body='private test phrase')
+        data=dict(cid=1,brief='Intro',due=1,repeat=1,nodes=[dict(kind='draft',role='sam',task='Short summary',model='codex')])
+        key=flows.create(self.c,data,studio_roles(),{'codex':'ChatGPT'})['result']
+        control.tick(self.c)
+        job=control.enrich(self.c,dict(self.c.execute('select * from jobs').fetchone()))
+        self.assertEqual(job['engine'],'codex')
+        self.assertNotIn('private test phrase',job['brief'])
+        self.c.execute("update jobs set state='done'")
+        control.tick(self.c)
+        other=self.c.execute("select id from plans where state='scheduled'").fetchone()[0]
+        self.assertNotEqual(key,other)
+        self.assertEqual(flows.config(self.c,other,0)['task'],'Short summary')
+    def test_paused_schedule_allows_chat(self):
+        self.call('pause',value=True)
+        self.call('message',room='sam',brief='Hello')
+        control.tick(self.c)
+        self.assertEqual(self.call('thread',room='sam')['messages'][0]['state'],'queued')
+
+def studio_roles():
+    import serve
+    return serve.ROLES
 del _Base

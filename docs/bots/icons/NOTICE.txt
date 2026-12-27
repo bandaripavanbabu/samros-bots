@@ -1,1 +1,2 @@
 Product icons by Simple Icons contributors, https://simpleicons.org/ (CC0 1.0). Marks belong to their owners. Grrape symbols are brand assets excluded from the code license.
+AI provider marks from @lobehub/icons-static-svg 1.107.0, MIT, see LICENSE-lobe.txt. Brand marks represent integrations, not endorsements. Sam artwork and the original animation renderer are excluded from the code license.
