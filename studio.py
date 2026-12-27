@@ -40,13 +40,13 @@ def answer(engine,system,brief,emit,agent=False):
     if urllib.parse.urlsplit(url).scheme!='https':raise ValueError('Use HTTPS')
     req=urllib.request.Request(url,json.dumps(dict(model=os.environ['SAMROS_AI_MODEL'],messages=[dict(role='system',content=system),dict(role='user',content=brief)])).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+os.environ['SAMROS_AI_KEY']})
     with urllib.request.urlopen(req,timeout=150) as r:return json.load(r)['choices'][0]['message']['content']
-def state(c,cid):
+def state(c,cid,view=""):
     def rows(q,args=()):return [dict(x) for x in c.execute(q,args)]
     where=' where cid=?' if cid else ''
     args=(cid,) if cid else ()
     return dict(ready={'Instagram':(Path.home()/'.samros/instagram-client.json').is_file(),'Google':(Path.home()/'.samros/google-client.json').is_file(),'Discord':os.getenv('DISCORD_CLIENT_ID','')},accounts=[dict(r) for r in c.execute('select * from accounts')],contacts=[dict(r) for r in c.execute('select * from crm order by name')],threads=rows('''select t.room,p.cid,p.brief,max(p.due) stamp from chats t join plans p on p.id=t.plan group by t.room,p.cid order by stamp desc limit 80'''),brain=c.execute("select v from prefs where k='brain'").fetchone()[0],
       rooms=rows('select * from rooms order by rowid'),logos=dict(c.execute('select cid,data from logos')),
-      videos=rows('select * from videos'+where+' order by day desc',args),
+      videos=rows('select * from videos'+where+' order by day desc',args) if view in ('','Analytics','Calendar') else [],
       alerts=rows("""select j.id,j.role,j.state,j.created,j.brief,s.cid from jobs j left join steps s on s.job=j.id
         where j.state in ('done','failed') and not exists(select 1 from seen where job=j.id)"""+(' and s.cid=?' if cid else '')+' order by j.created desc limit 100',args))
 def chatcontext(c,s,job):

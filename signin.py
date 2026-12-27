@@ -1,7 +1,7 @@
 """Interactive sign-in helpers. Provider tokens do not enter the web view or jobs DB."""
 import os,sys,json,subprocess,re,uuid,urllib.parse,urllib.request
 from pathlib import Path
-import runtime
+import runtime,sources
 ROOT=Path.home()/'.samros'
 SERVICE='si.samros.studio'
 GOOGLE={'YouTube':'youtube.readonly','Gmail':'gmail.metadata','Google Drive':'drive.metadata.readonly','Google Calendar':'calendar.events.owned'}
@@ -27,12 +27,24 @@ def begin(c,d):
     elif name=='Gmail inbox':
         return helper('inbox',{})
     else:raise ValueError('Unsupported service')
+    c.execute('begin immediate')
     c.execute('insert or replace into accounts values(?,?,?)',(name,account['id'],account['label']))
     if name in ('Instagram','YouTube'):
-        c.execute('insert or ignore into channels(platform,name) values(?,?)',(name,account['label']))
+        sources.link(c,name,account['id'],account['label'],'authorized')
+    c.commit()
     return {'result':name+' connected · '+account['label']}
 def run(op,d):
     import keyring
+    if op=='mailEvents':
+        os.environ['SAMROS_ACCOUNT']='studio'
+        import creator_tools
+        mail=creator_tools.google('gmail','v1','gmail.metadata').users().messages()
+        rows=mail.list(userId='me',labelIds=['INBOX'],maxResults=10).execute().get('messages',[])
+        events={}
+        for item in rows:
+            headers=mail.get(userId='me',id=item['id'],format='metadata',metadataHeaders=['Subject','From']).execute()['payload']['headers']
+            events[item['id']]=' · '.join(h['value'] for h in headers)
+        return dict(events=events)
     if op=='inbox':
         os.environ['SAMROS_ACCOUNT']='studio'
         import creator_tools

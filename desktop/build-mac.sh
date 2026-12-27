@@ -13,7 +13,7 @@ for n in 16 32 128 256 512; do
 done
 iconutil -c icns "$build/Sam.iconset" -o "$contents/Resources/Sam.icns"
 cp -R docs kit "$contents/Resources/app/"
-cp providers.py flows.py signin.py studio.py serve.py control.py bridge.py connectors.py runtime.py hermes_runner.py mcp_runner.py mcp_library.py creator_tools.py connect_google.py requirements-connectors.txt LICENSE README.md "$contents/Resources/app/"
+cp sources.py providers.py flows.py signin.py studio.py serve.py control.py bridge.py connectors.py runtime.py hermes_runner.py mcp_runner.py mcp_library.py creator_tools.py connect_google.py requirements-connectors.txt LICENSE README.md "$contents/Resources/app/"
 cat >"$contents/Info.plist" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
@@ -21,8 +21,8 @@ cat >"$contents/Info.plist" <<'EOF'
 <key>CFBundleIdentifier</key><string>si.samros.studio</string>
 <key>CFBundleExecutable</key><string>SAMROS</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.4.0</string>
-<key>CFBundleVersion</key><string>4</string>
+<key>CFBundleShortVersionString</key><string>0.5.0</string>
+<key>CFBundleVersion</key><string>5</string>
 <key>CFBundleIconFile</key><string>Sam</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>

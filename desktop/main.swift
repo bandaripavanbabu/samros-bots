@@ -1,4 +1,5 @@
 import Cocoa
+import UniformTypeIdentifiers
 import WebKit
 
 final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
@@ -63,6 +64,42 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         }.resume()
     }
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,decisionHandler:@escaping(WKNavigationActionPolicy)->Void){
+        if let u=action.request.url, u.scheme=="samros-import" {
+            decisionHandler(.cancel)
+            guard action.navigationType == .linkActivated, action.sourceFrame.isMainFrame,
+                webView.url?.host=="127.0.0.1",webView.url?.path=="/desktop.html",
+                let kind=u.host, ["google","instagram"].contains(kind) else { return }
+            let panel=NSOpenPanel()
+            panel.title="Import "+kind.capitalized+" OAuth client"
+            panel.message="Choose the application JSON from your provider. The configuration stays on this Mac."
+            panel.canChooseDirectories=false
+            panel.allowsMultipleSelection=false
+            panel.allowedContentTypes=[.json]
+            panel.begin { response in
+                guard response == .OK, let src=panel.url else {return}
+                do {
+                    let data=try Data(contentsOf:src)
+                    let json=try JSONSerialization.jsonObject(with:data) as? [String:Any]
+                    let cfg=kind=="google" ? json?["installed"] as? [String:Any] : json
+                    let fields=kind=="google" ? ["client_id","client_secret","auth_uri","token_uri"] : ["id","secret","redirect","version"]
+                    guard fields.allSatisfy({!(cfg?[$0] as? String ?? "").isEmpty}) else {throw CocoaError(.fileReadCorruptFile)}
+                    if kind=="google" {
+                        guard let token=cfg?["token_uri"] as? String,token=="https://oauth2.googleapis.com/token",
+                              let auth=cfg?["auth_uri"] as? String,auth.hasPrefix("https://accounts.google.com/") else {throw CocoaError(.fileReadCorruptFile)}
+                    } else if !(cfg?["redirect"] as? String ?? "").hasPrefix("https://"){throw CocoaError(.fileReadCorruptFile)}
+                    let dest=FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".samros/"+kind+"-client.json")
+                    try data.write(to:dest,options:.withoutOverwriting)
+                    try FileManager.default.setAttributes([.posixPermissions:0o600],ofItemAtPath:dest.path)
+                    webView.evaluateJavaScript("close();draw().then(()=>show('Client saved on this Mac. Select the account to sign in.'))")
+                } catch {
+                    let alert=NSAlert()
+                    alert.messageText="Could not import this client"
+                    alert.informativeText="Check the provider, application type and JSON fields. Existing configurations are preserved."
+                    alert.runModal()
+                }
+            }
+            return
+        }
         if let u=action.request.url, u.scheme=="https" {
             if action.navigationType == .linkActivated {NSWorkspace.shared.open(u)}
             decisionHandler(.cancel)

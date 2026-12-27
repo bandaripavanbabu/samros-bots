@@ -1,7 +1,7 @@
 'use strict';
 const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],root=document.documentElement;
 const base='https://github.com/bandaripavanbabu/samros-bots/';
-all('[data-mac]').forEach(a=>a.href=base+'releases/download/v0.4.0/SAMROS-Mac.zip');
+all('[data-mac]').forEach(a=>a.href=base+'releases/download/v0.5.0/SAMROS-Mac.zip');
 const lib=document.createElement('script');
 lib.src=location.hostname.endsWith('github.io')?'https://grrape.com/web/samros-agents.js?v=be58de00d2':'bots/characters.js';
 lib.referrerPolicy='no-referrer';document.head.append(lib);
@@ -208,14 +208,23 @@ q('#star').onclick=()=>react(q('#star'));q('#star').onkeydown=e=>{if(e.key==='En
 q('#motion').oninput=()=>perform(q('#performer'),'listening');q('#motion').onkeydown=e=>{if(e.key==='Enter')react(q('#performer'))};q('#wake').onclick=()=>react(q('#performer'));
 document.addEventListener('pointerover',e=>{if(e.target.matches('samros-agent[state="idle"]'))perform(e.target,'hover')});
 document.addEventListener('pointerout',e=>{if(e.target.matches('samros-agent[state="hover"]'))perform(e.target,'idle')});
-let active=0;
-async function preview(i){
- active=i;
- all('[data-page]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.page)===i));
- const image=await createImageBitmap(new Blob([Uint8Array.from(atob(window.previews[i]),c=>c.charCodeAt(0))],{type:'image/png'}));
- const canvas=q('canvas');if(i===active){
- canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches)canvas.animate([{opacity:.6,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:330});
- }image.close();
+const frame=q('#playground');
+all('[data-page]').forEach(b=>b.onclick=()=>{
+ frame.contentWindow.postMessage(['Chat','Automations','Connections'][+b.dataset.page],location.origin);
+ frame.scrollIntoView({block:'center'});
+});
+window.addEventListener('message',e=>{
+ if(e.source!==frame.contentWindow||e.origin!==location.origin)return;
+ all('[data-page]').forEach(b=>b.setAttribute('aria-pressed',e.data===['Chat','Automations','Connections'][+b.dataset.page]));
+});
+function expand(){
+ const expanded=q('.screen').classList.toggle('expanded');
+ root.classList.toggle('locked',expanded);
+ q('#expand').textContent=expanded?'×':'⛶';
 }
-const gallery=document.createElement('script');gallery.src='bots/previews4.js';gallery.onload=()=>{preview(0);all('[data-page]').forEach(b=>b.onclick=()=>preview(+b.dataset.page))};document.head.append(gallery);
+q('#expand').onclick=expand;
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('locked'))expand()});
+frame.addEventListener('load',()=>{
+ if(frame.contentDocument)frame.contentDocument.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('locked')&&!frame.contentDocument.querySelector('dialog[open]'))expand()})
+});
+const boot=document.createElement('script');boot.src='bots/embed5.js';document.head.append(boot);

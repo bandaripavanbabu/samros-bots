@@ -1,6 +1,6 @@
 """Loopback-only workspace. Chat and scheduled work run independently and survive navigation and restarts."""
 import json
-import runtime,studio,providers
+import runtime,studio,providers,sources
 import control
 import hashlib
 import subprocess
@@ -76,6 +76,10 @@ def generate(job: dict) -> str:
     if job.get('conversation'):
         system=system.replace('Provide the actual creative deliverable in 3 to 7 concrete lines.', 'Talk naturally. Use the conversation for continuity. Match the length to the request and contribute only your own role.')
     node=job.get('node',{})
+    if node.get('kind')=='read':
+        with closing(db()) as conn:
+            events=sources.snapshot(conn,node['source'],int(node['cid']))
+        return '\n'.join(list(events.values())[:10]) or 'No recent items'
     if node.get('kind')=='video':
         return 'Vertical clip in Library: '+control.tool(dict(op='vertical',name=node['file'],start=0,end=node['length']))['result']
     if node.get('kind')=='review':return 'Ready for manual publishing review. No upload has occurred.\n'+brief[-3000:]
@@ -209,6 +213,7 @@ def main() -> None:
             source text,external text,guide text,chat integer,state text,result text,unique(source,external))""")
         control.setup(c)
         c.execute("update jobs set state='queued',result='' where state='running'")
+    threading.Thread(target=sources.poll,args=(db,),daemon=True).start()
     threading.Thread(target=work,daemon=True).start()
     threading.Thread(target=work,args=(True,),daemon=True).start()
     print('Open http://'+HOST,flush=True)

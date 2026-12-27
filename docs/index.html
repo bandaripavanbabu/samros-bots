@@ -3,16 +3,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SAMROS — Your AI crew for creative work</title>
 <meta name="description" content="Bring 14 creative agents to your desktop. Chat with Sam, switch AI models and schedule content workflows. Free and open source.">
-<link rel="stylesheet" href="bots/tokens.css"><link rel="stylesheet" href="bots/launch4.css">
-<script defer src="bots/launch4.js"></script></head>
+<link rel="stylesheet" href="bots/tokens.css"><link rel="stylesheet" href="bots/launch5.css">
+<script defer src="bots/launch5.js"></script></head>
 <body>
-<header><a href="#" class="word"><samros-agent agent="sam" state="idle" track="pointer"></samros-agent>samros</a>
+<header><a href="#" class="word"><samros-agent agent="sam" state="idle" track="pointer" aria-label="Samros"></samros-agent></a>
 <nav><a href="#studio" data-t="studio">Workspace</a><a href="#crew" data-t="crew">Agents</a><a href="#compare" data-t="compare">Compare</a><a href="#pricing" data-t="pricing">Pricing</a><a href="#resources" data-t="resources">Resources</a></nav>
 <div class="row actions"><a class="git" href="https://github.com/bandaripavanbabu/samros-bots" aria-label="GitHub"><span data-logo="github"></span><span>GitHub</span></a><button id="mode" aria-label="Toggle light and dark theme" data-logo="sun"></button><select id="language" aria-label="Language"><option value="en">EN</option><option value="es">ES</option><option value="hi">हिंदी</option></select><a class="pill" href="#download" data-t="download">Download</a></div></header>
 <main>
 <section class="hero">
 <div class="aurora" aria-hidden="true"><div class="arc"></div><div class="arc second"></div><div class="beam"></div></div>
-<a class="version" href="https://github.com/bandaripavanbabu/samros-bots/releases/tag/v0.4.0"><i></i> STUDIO 0.4 &nbsp; / &nbsp; MAC BETA ↗</a>
+<a class="version" href="https://github.com/bandaripavanbabu/samros-bots/releases/tag/v0.5.0"><i></i> STUDIO 0.5 &nbsp; / &nbsp; MAC BETA ↗</a>
 <h1><span data-t="meet">Meet</span> <samros-agent id="star" agent="sam" state="idle" track="pointer" tabindex="0" role="button" aria-label="Wake Sam"></samros-agent> Samros</h1>
 <p data-t="lead">Bring your AI to a crew of 14 creative agents. Find the hook, shape the edit and plan your next release together.</p>
 <div class="models"><span data-logo="openai">ChatGPT</span><span data-logo="claude-color">Claude</span><span data-logo="grok">Grok</span><span data-logo="perplexity-color">Perplexity</span><span data-logo="ollama">Ollama</span></div>
@@ -20,7 +20,7 @@
 <small data-t="note">Free · Apple Silicon · Bring your own model or API access</small>
 </section>
 <section id="studio">
-<div class="screen"><div class="bar"><i></i><i></i><i></i><b>SAMROS &nbsp; / &nbsp; STUDIO</b></div><canvas width="1290" height="864" aria-label="SAMROS desktop app preview"></canvas></div>
+<div class="screen"><div class="bar"><i></i><i></i><i></i><b>INTERACTIVE DEMO · SAMPLE REPLIES</b><button id="expand" aria-label="Expand demo">⛶</button></div><iframe title="Try SAMROS with sample replies" id="playground"></iframe></div>
 <div class="tabs" role="group" aria-label="Preview"><button data-page="0" aria-pressed="true" data-t="chat">Chat</button><button data-page="1" data-t="work">Workflows</button><button data-page="2" data-t="apps">Connections</button></div>
 </section>
 <section class="block" id="crew"><small>01 / 14</small><h2 data-t="heading">One download. The entire crew.</h2>

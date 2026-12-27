@@ -9,7 +9,7 @@ import uuid
 import shutil
 from pathlib import Path
 from contextlib import closing
-import runtime,studio,flows,providers
+import runtime,studio,flows,providers,sources
 
 ROOT=Path(__file__).resolve().parent
 LIB=Path.home()/'.samros'/'Library'
@@ -139,14 +139,14 @@ def tool(d):
     subprocess.run(cmd,timeout=600,check=True,stderr=subprocess.DEVNULL)
     return {'result':dst.name}
 
-def state(c,cid):
+def state(c,cid,view=""):
     def rows(q,args=()):
         return [dict(x) for x in c.execute(q,args)]
     scoped=' where s.cid=?' if cid else ''
     args=(cid,) if cid else ()
-    return dict(**studio.state(c,cid),paused=bool(c.execute("select 1 from prefs where k='paused' and v='1'").fetchone()),
+    return dict(**studio.state(c,cid,view),paused=bool(c.execute("select 1 from prefs where k='paused' and v='1'").fetchone()),
         waiting=c.execute("select count(*) from plans where state='scheduled'").fetchone()[0],
-        channels=rows('select id,name,platform from channels order by name'),style=(c.execute('select style from channels where id=?',(cid,)).fetchone() or [''])[0],
+        channels=rows('select c.id,c.name,c.platform,l.uid,l.access,l.updated from channels c left join linked l on l.cid=c.id order by name'),watches=rows('select id,cid,source,brief,status,stamp from watches order by stamp desc'),style=(c.execute('select style from channels where id=?',(cid,)).fetchone() or [''])[0],
         jobs=rows("""select j.id,j.created,j.role,j.brief,j.state,j.result,j.source,s.cid,s.decision,s.plan
                      from jobs j left join steps s on s.job=j.id"""+scoped+' order by created desc limit 100',args),
         totals=rows('select j.state,count(*) as n from jobs j left join steps s on s.job=j.id'+scoped+' group by j.state',args),
@@ -159,6 +159,18 @@ def state(c,cid):
 def handle(c,d,roles):
     from datetime import date
     op=d['op']
+    if op=='trackFeed':return sources.track(c,d['values'])
+    if op=='refreshFeed':
+        src=c.execute('select uid from linked where cid=? and platform=?',(d['cid'],'YouTube')).fetchone()
+        if not src:raise ValueError('Select a verified YouTube channel')
+        try:feed=sources.youtube(src[0])
+        except Exception as e:raise ValueError('YouTube could not refresh the feed. Try again later.') from e
+        sources.save_feed(c,feed)
+        return {'result':str(len(feed[2]))+' recent uploads refreshed'}
+    if op=='unwatch':
+        c.execute('delete from watches where id=?',(d['id'],))
+        c.execute('delete from observed where watch=?',(d['id'],))
+        return {}
     if op=='syncInstagram':
         return studio.sync_instagram(c,int(d['cid']))
     if op=='remote':
@@ -186,7 +198,7 @@ def handle(c,d,roles):
         log(c,'Exported',path.name)
         return {'result':path.name}
     if op=='state':
-        return state(c,int(d.get('cid',0)))
+        return state(c,int(d.get('cid',0)),d.get('view',''))
     c.execute('begin immediate')
     cid=int(d.get('cid',0))
     if cid and not c.execute('select 1 from channels where id=?',(cid,)).fetchone():

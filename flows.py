@@ -1,7 +1,7 @@
 """Validated multi-model schedules. Publication always stops for human review."""
 import json,time,uuid,os
 from pathlib import Path
-import providers
+import providers,sources
 def setup(c):
     c.executescript("""
     create table if not exists workflow(plan text primary key,nodes text);
@@ -9,6 +9,7 @@ def setup(c):
     create table if not exists crm(id text primary key,name text,email text,stage text);
     create table if not exists accounts(service text,uid text,label text,primary key(service,uid));
     """)
+    sources.setup(c)
 def options():
     try:return {'codex/'+m:'ChatGPT · '+m for m in providers.rpc.catalog()}
     except (OSError,RuntimeError,KeyError,ValueError):return {}
@@ -25,6 +26,12 @@ def create(c,d,roles,brains):
             if node['model'] not in brains or node['role'] not in roles:raise ValueError('Check the model and agent')
             if not 0<len(node['task'].strip())<=2500:raise ValueError('Enter a task for each model')
             crew.append(node['role'])
+        elif kind=='read':
+            src=node.get('source')
+            if src=='gmail':
+                if not c.execute("select 1 from accounts where service='Gmail'").fetchone():raise ValueError('Connect Gmail first')
+            elif src not in ('Instagram','YouTube') or not c.execute('select 1 from linked where cid=? and platform=?',(node['cid'],src)).fetchone():raise ValueError('Choose a verified channel')
+            crew.append('vela')
         elif kind=='video':
             import control
             control.file(node['file'])
@@ -37,6 +44,7 @@ def create(c,d,roles,brains):
     due=float(d['due'])
     cid=int(d['cid'])
     if not c.execute('select 1 from channels where id=?',(cid,)).fetchone() or repeat not in [0,1,7,30] or not 0<due<4102444800:raise ValueError('Check trigger time and channel')
+    if d.get('source') in ('YouTube','Instagram','gmail','library'):return sources.register(c,d,crew)
     key=uuid.uuid4().hex
     c.execute('begin immediate')
     c.execute("insert into plans values(?,?,?,?,?,?,'scheduled')",(key,cid,d['brief'].strip()[:500] or 'Studio workflow',json.dumps(crew),due,repeat))

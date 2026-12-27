@@ -46,7 +46,7 @@ function composer(schedule=false){
 }
 function render(){
  const pending=S.jobs.filter(j=>j.state==='done'&&j.decision==='pending');
- const overview=stats([['Channels',cid&&cid!==1?1:S.channels.length-1],['Queued',tally('queued')],['In progress',tally('running')],['Completed',tally('done')]]);
+ const overview=stats([['Channels',connected().filter(c=>!cid||c.id===cid).length],['Queued',tally('queued')],['In progress',tally('running')],['Completed',tally('done')]]);
  const plans=S.plans.filter(p=>p.state==='scheduled').sort((a,b)=>a.due-b.due);
  switch(tab){
  case 'Threads':return historyUI();
@@ -56,7 +56,7 @@ function render(){
  case 'Chat':return discussion();
  case 'Inbox':return notificationList()+pane('Drafts for review',jobs(pending))+pane('Phone and bridge replies',jobs(S.jobs.filter(j=>!['web','studio'].includes(j.source))));
  case 'Tasks':return overview+pane('Recent 100 tasks',jobs(S.jobs));
- case 'Channels':return S.channels.length===1?emptyChannels():button('+ Add channels','vChannels')+pane('Directory · '+(S.channels.length-1),'<input id="find" type="search" placeholder="Filter channels"><div id="directory"></div>');
+ case 'Channels':return channelDirectory();
  case 'Calendar':return planner();
  case 'Automations':return board();
  case 'Analytics':{
@@ -73,24 +73,20 @@ function render(){
  case 'Activity':return pane('Recent device activity',items(S.events.map(e=>`<div class="cell"><span>${esc(e.action)} · ${esc(e.item)}<small>${when(e.at)}</small></span></div>`))||'<p>No actions yet.</p>');
  }
 }
-function channelForm(){return pane('Register channels',`<p>Import channel names, one per line. This creates local workspaces. Account access is managed in Connections.</p><select id="platform">${items(['YouTube','Instagram','TikTok','LinkedIn','Facebook','Podcast','Other'].map(p=>option(p,p)))}</select><textarea id="names" placeholder="Channel names"></textarea>${button('Import channels','channels')}`)}
-function directory(){
- const matches=S.channels.filter(c=>c.id!==1&&(c.platform+' '+c.name).toLowerCase().includes(val('find').toLowerCase()));
- $('directory').innerHTML=`<div class="between"><p>${matches.length} channels</p><div class="row">${offset?button('Previous','page',-50):''}${offset+50<matches.length?button('More','page',50):''}</div></div>`+items(matches.slice(offset,offset+50).map(c=>`<div class="cell">${avatar(c)}<span>${esc(c.name)}<small>${esc(c.platform)}</small></span>${(c.platform==='Instagram'?button('Sync views','syncInstagram',c.id):'')+button('Logo','logo',c.id)+button('Open','scope',c.id)}</div>`));
-}
+function directory(){sourceList()}
 async function draw(){
  const id=++ticket;
  clearInterval(watch);clearInterval(window.chatWatch);
  tab=Object.hasOwn(screens,location.hash.slice(1))?location.hash.slice(1):'Chat';
- const data=await api('state');
+ const data=await api('state',{view:tab});
  if(id!==ticket)return;
  S=data;
  $('title').textContent=tab;
  $('location').textContent=cid?channel(cid):'All channels';
  $('menu').innerHTML=items(Object.entries(screens).map(([k,v])=>(groups[k]?`<small>${groups[k]}</small>`:'')+`<a href="#${k}" class="${k===tab?'active':''}">${glyph(v)}${k}${k==='Inbox'&&S.alerts.length?'<em>'+S.alerts.length+'</em>':''}</a>`));
- $('channel').innerHTML=option(0,'All channels')+items(S.channels.map(c=>option(c.id,c.name+' · '+c.platform,c.id===cid)));
- document.body.classList.toggle('inchat',tab==='Chat');
- $('view').innerHTML=render();initStudio();init4();
+ $('channel').innerHTML=option(0,'All channels')+items(S.channels.map(c=>option(c.id,c.name+' · '+(c.access?c.platform:'Local'),c.id===cid)));
+ document.body.classList.toggle('inchat',tab==='Chat');document.body.classList.toggle('inflow',tab==='Automations');
+ $('view').innerHTML=render();initStudio();init4();initCanvas();
  if($('find')){offset=0;directory();$('find').oninput=()=>{offset=0;directory();};}
  if($('flow'))$('flow').onchange=()=>{$('agentLabel').hidden=val('flow')!=='solo';};
  if(tab==='Chat')window.chatWatch=setInterval(()=>{if(!document.hidden&&document.querySelector('#feed .pending'))feed().catch(()=>{});},240);
@@ -100,7 +96,7 @@ async function draw(){
      if(busy||document.hidden||document.querySelector('dialog').open)return;
      busy=true;
      try{
-       const next=await api('state');
+       const next=await api('state',{view:tab});
        if(id!==ticket)return;
        if(JSON.stringify(next.jobs)!==JSON.stringify(S.jobs)||JSON.stringify(next.plans)!==JSON.stringify(S.plans)){
          S=next;
@@ -120,6 +116,7 @@ async function go(page){
  if(tab===page)await draw();else location.hash=page;
 }
 async function action(op,key,b){
+ if(op.startsWith('x'))return canvasAction(op,key);
  if(op.startsWith('v'))return vAction(op,key);
  if('openRoom makeRoom createRoom submitChat chooseBrain setBrain service markAll readAlert date month addVideo saveVideo removeVideo logo saveLogo'.split(' ').includes(op))return studioAction(op,key);
  if(op==='syncInstagram'){
@@ -184,11 +181,6 @@ async function action(op,key,b){
  let args={id:key};
  if(op==='metric')args={day:val('day'),views:val('views'),engaged:val('engaged')};
  if(op==='style')args={value:val('style')};
- if(op==='channels'){
-   const list=val('names').split('\n'),platform=val('platform');
-   for(let i=0;i<list.length;i+=800)await api('channels',{names:list.slice(i,i+800).join('\n'),platform});
-   close();show('Channel directory updated');return draw();
- }
  if(op==='engine')args={value:key};
  if(op==='remove')args=JSON.parse(key);
  if(op==='install')args={role:val('skillRole'),name:val('skillName'),body:val('body')};

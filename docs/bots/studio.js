@@ -13,9 +13,9 @@ function discussion(){
  <small>Group chats</small>${items(S.rooms.map(r=>one(r.id,r.name,members(r).length+' agents',glyph('users'))))}
  <small>Direct messages</small>${items(Object.entries(roles).map(([k,r])=>one(k,r.name,r.title,icon(k))))}</section>
  <section class="conversation"><div class="between roomtitle"><div class="row">${team?glyph('users'):icon(room)}<div><h3>${esc(name)}</h3><p>${team?members(team).map(k=>roles[k].name).join(' → '):esc(roles[room].title)} · ${esc(channel(cid||1))}</p></div></div>
- <button data-do="chooseBrain">${modelIcon(S.brain)} ${esc(brainName())} ${glyph('chevron-down')}</button></div>
+ </div>
  <div id="feed"></div>
- <div class="write"><textarea maxlength="10000" id="brief" rows="2" aria-label="Message" placeholder="Message ${esc(name)}…"></textarea><div class="between"><small>${team?'One response per member in order':'Enter to send · Shift + Enter for a new line'}</small><button class="primary" data-do="submitChat">Send ${glyph('send-horizontal')}</button></div></div></section></div>`;
+ <div class="write"><textarea maxlength="10000" id="brief" rows="2" aria-label="Message" placeholder="Message ${esc(name)}…"></textarea><div class="between"><div class="row composerModels"><label class="inlineModel">${modelIcon(S.brain)}<select id="chatModel" aria-label="Chat model">${option(S.brain,brainName(),true)}</select>${glyph('chevron-down')}</label><button data-do="xMoreModels" aria-label="Add a model" title="Add a model">${glyph('plus')}</button></div><button class="primary" data-do="submitChat">Send ${glyph('send-horizontal')}</button></div></div></section></div>`;
 }
 async function feed(){
  const key=room+':'+cid,el=$('feed');
@@ -55,8 +55,7 @@ const services=[
  ['WhatsApp Cloud','whatsapp','bridge'],['Discord','discord','bridge'],['Telegram','telegram','bridge'],
  ...Object.entries({'Slack':'slack','WeChat':'wechat','Signal':'signal','Google Chat':'googlechat','Microsoft Teams':'microsoftteams','Matrix':'matrix','Mattermost':'mattermost','LINE':'line','ntfy':'ntfy'}).map(([a,b])=>[a,b,'hermes'])];
 function connections(){
- return pane('AI brain',`<div class="between"><h2>${esc(brainName())}</h2>${button('Choose brain','chooseBrain','','primary')}</div><p>Direct and group chats use this provider. Workflow steps each have their own model. Cloud chats send your message, channel name, style and recent conversation to the selected provider. Private guide files stay local.</p><div class="row">${button('Use Ollama for schedules','engine','ollama')}${S.hermes?button('Use Hermes for schedules','engine','hermes'):''}</div>`)+
- pane('Model providers',providersUI())+pane('Connections',`<input id="searchApps" type="search" placeholder="Search messaging, social and productivity apps…"><div class="services">${items(services.map(([name,id,type],i)=>`<button class="service" data-do="service" data-key="${i}" style="--h:${(i*57+303)%360}">${brand(id)}<span>${name}<small>${S.accounts.some(a=>a.service===name)?"Authorized":type==='creator'?'Account access':type==='bridge'?'Phone bridge · setup':name.startsWith('We')?'Hermes plugin · external':'Hermes gateway · external'}</small></span></button>`))}</div>`)+
+ return  pane('Connections',`<input id="searchApps" type="search" placeholder="Search messaging, social and productivity apps…"><div class="services">${items(services.map(([name,id,type],i)=>`<button class="service" data-do="service" data-key="${i}" style="--h:${(i*57+303)%360}">${brand(id)}<span>${name}<small>${S.accounts.some(a=>a.service===name)?"Authorized":type==='creator'?'Account access':type==='bridge'?'Phone bridge · setup':name.startsWith('We')?'Hermes plugin · external':'Hermes gateway · external'}</small></span></button>`))}</div>`)+
  pane('Local MCP tools',`<p>Only run tools from servers you trust.</p>${button('Discover configured tools','mcp')}<div id="servers"></div>`);
 }
 function initStudio(){
