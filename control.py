@@ -100,7 +100,8 @@ def enrich(c,job):
         context.insert(0,'Channel: '+s['platform']+' / '+s['name']+'\nApproved style: '+s['style'])
         if providers.cloud(job['engine']):
             context=[]
-        context.extend(r['role']+' draft: '+r['result'][:2000] for r in prior)
+        if not job.get("independent"):
+            context.extend(r['role']+' draft: '+r['result'][:2000] for r in prior)
         context.extend(history)
         if providers.cloud(job['engine']):
             context.insert(0,'Channel: '+s['platform']+' / '+s['name']+'\nApproved style: '+s['style'])

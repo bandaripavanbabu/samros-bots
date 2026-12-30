@@ -9,6 +9,7 @@ def setup(c):
     c.executescript("""
     create table if not exists rooms(id text primary key,name text,crew text);
     create table if not exists chats(plan text primary key,room text,model text);
+    create table if not exists independent_chats(plan text primary key);
     create table if not exists seen(job text primary key);
     create table if not exists logos(cid integer primary key,data text);
     create table if not exists videos(id text primary key,cid integer,day text,title text,views integer,url text);
@@ -54,6 +55,7 @@ def chatcontext(c,s,job):
     if not chat:return []
     if chat['model']!='default':job['engine']=chat['model']
     job['conversation']=True
+    job['independent']=bool(c.execute('select 1 from independent_chats where plan=?',(s['plan'],)).fetchone())
     turns=c.execute("""select j.role,j.result,j.brief,s.seq from jobs j join steps s on s.job=j.id join chats t on t.plan=s.plan
       join plans p on p.id=t.plan where s.cid=? and t.room=? and j.state='done' and p.rowid<(select rowid from plans where id=?)
       order by p.rowid desc,s.seq desc limit 10""",(s['cid'],chat['room'],s['plan'])).fetchall()
@@ -98,6 +100,8 @@ def handle(c,d,roles):
         engine=c.execute("select v from prefs where k='brain'").fetchone()[0]
         c.execute("insert into plans values(?,?,?,?,?,0,'scheduled')",(ident,cid,brief,json.dumps(crew),time.time()))
         c.execute('insert into chats values(?,?,?)',(ident,room,engine))
+        if room not in roles and d.get('handoff') is not True:
+            c.execute('insert into independent_chats values(?)',(ident,))
     elif op=='brain':
         if d['value'] not in brains():raise ValueError('Check provider availability')
         c.execute("update prefs set v=? where k='brain'",(d['value'],))

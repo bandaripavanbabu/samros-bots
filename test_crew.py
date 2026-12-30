@@ -23,7 +23,8 @@ class Crew(unittest.TestCase):
             for key, role in roles.items():
                 entries = connectors.call(dict(op='bundled', role=key))['entries']
                 names = {item['name'] for item in entries}
-                self.assertTrue(role['workflows'])
+                self.assertGreaterEqual(len(role['workflows']), 2)
+                self.assertIn(role['judgment'], entries[0]['body'])
                 for name, note in role['workflows'].items():
                     self.assertIn(name, names)
                     self.assertIn(name, role['guides'])
@@ -41,5 +42,6 @@ class Crew(unittest.TestCase):
                 prompt = draft.call_args.args[0]['messages'][0]['content']
                 for note in role['workflows'].values():
                     self.assertIn(note, prompt)
+                self.assertIn(role['judgment'], prompt)
                 self.assertNotIn('allowed-tools:', prompt)
                 self.assertEqual('ScrapeCreators' in prompt, key == 'vela')

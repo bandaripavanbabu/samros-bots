@@ -51,7 +51,8 @@ for key,role in roles.items():
     draft=folder/'skills'/('samros-'+key)/'SKILL.md'
     marker='\n\n## Crew workflows\n'
     notes='\n'.join('- '+name+' — '+note for name,note in flows.items())
-    draft.write_text(draft.read_text().split(marker)[0].rstrip()+marker+notes+'\n')
+    header=draft.read_text().split('---',2)[1]
+    draft.write_text('---'+header+'---\n\n'+role['judgment']+'\n\n'+role['method']+marker+notes+'\n')
 (kit/'roles.json').write_text(json.dumps(roles,indent=2))
 (out/'roles.json').write_bytes((kit/'roles.json').read_bytes())
 launch=out/'launch5.js'

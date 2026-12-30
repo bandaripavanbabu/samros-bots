@@ -12,7 +12,8 @@ function discussion(){
  return `<div class="chatbox"><section class="roster"><div class="between"><h3>Chats</h3>${button('+ Group','makeRoom')}</div>
  <small>Group chats</small>${items(S.rooms.map(r=>one(r.id,r.name,members(r).length+' agents',glyph('users'))))}
  <small>Direct messages</small>${items(Object.entries(roles).map(([k,r])=>one(k,r.name,r.title,icon(k))))}</section>
- <section class="conversation"><div class="between roomtitle"><div class="row">${team?glyph('users'):icon(room)}<div><h3>${esc(name)}</h3><p>${team?members(team).map(k=>roles[k].name).join(' → '):esc(roles[room].title)} · ${esc(channel(cid||1))}</p></div></div>
+ <section class="conversation"><div class="between roomtitle"><div class="row">${team?glyph('users'):icon(room)}<div><h3>${esc(name)}</h3><p>${team?members(team).map(k=>roles[k].name).join(' · '):esc(roles[room].title)} · ${esc(channel(cid||1))}</p></div></div>
+ ${team?'<select id="replyMode" aria-label="Group reply mode" title="Independent agents share chat history but do not see each other’s replies to this message. Handoff passes drafts along in order."><option value="independent">Independent replies</option><option value="handoff">Sequential handoff</option></select>':''}
  </div>
  <div id="feed"></div>
  <div class="write"><textarea maxlength="10000" id="brief" rows="2" aria-label="Message" placeholder="Message ${esc(name)}…"></textarea><div class="between"><div class="row composerModels"><label class="inlineModel">${modelIcon(S.brain)}<select id="chatModel" aria-label="Chat model">${option(S.brain,brainName(),true)}</select>${glyph('chevron-down')}</label><button data-do="xMoreModels" aria-label="Add a model" title="Add a model">${glyph('plus')}</button></div><button class="primary" data-do="submitChat">Send ${glyph('send-horizontal')}</button></div></div></section></div>`;
@@ -73,7 +74,7 @@ async function studioAction(op,key){
  case 'createRoom':room=(await api('room',{name:val('roomName'),crew:[...document.querySelectorAll('[name=crew]:checked')].sort((a,b)=>+a.dataset.order- +b.dataset.order).map(e=>e.value)})).id;close();return draw();
  case 'submitChat':{
    if(!val('brief'))return;
-   const input=$('brief');await api('message',{room,brief:input.value});input.value='';await feed();if($('feed'))$('feed').scrollTop=$('feed').scrollHeight;input.focus();return;
+   const input=$('brief');await api('message',{room,brief:input.value,handoff:$('replyMode')?.value==='handoff'});input.value='';await feed();if($('feed'))$('feed').scrollTop=$('feed').scrollHeight;input.focus();return;
  }
  case 'chooseBrain':
  options=(await api('brains')).options;

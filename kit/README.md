@@ -19,12 +19,15 @@ Every agent uses a short, reviewed workflow in the desktop app, the Python runne
 
 Vela handles research from supplied exports. ScrapeCreators API instructions are provided for reference only. SAMROS does not request API keys, run upstream scripts or retrieve live social data through those guides.
 
-The 23 new references cover 25 assignments. GitHub stars measure the whole repository. We prioritized role fit, permission to redistribute and high star counts among matching repositories. The counts below are a snapshot from 30 December 2026. Each reference has a sibling LICENSE.txt file with its pinned source link.
+Group chats in Studio default to independent replies. Agents share earlier conversation history but cannot see other answers to the current message. Choose Sequential handoff to pass drafts along for that message. Existing scheduled workflows keep their configured steps. The standalone kit runs one role at a time.
+
+The 35 new references cover 45 assignments. GitHub stars measure the whole repository. We prioritized role fit, permission to redistribute and high star counts among matching repositories. The counts below are a snapshot from 30 December 2026. Each reference has a sibling LICENSE.txt file with its pinned source link.
 
 | Repository | Stars | Crew |
 | --- | ---: | --- |
-| [Superpowers](https://github.com/obra/superpowers) | 345,800 | Sam, Tavi |
+| [Superpowers](https://github.com/obra/superpowers) | 345,806 | Sam, Tavi, Basso |
 | [HyperFrames](https://github.com/heygen-com/hyperframes) | 116,685 | Echo, Tavi, Mori, Rhea, Luma |
 | [Marketing Skills](https://github.com/coreyhaines31/marketingskills) | 69,564 | Mira, Lyra |
+| [PM Skills](https://github.com/phuryn/pm-skills) | 29,122 | All except Basso |
 | [FFmpeg Skill](https://github.com/kajisho5/ffmpeg-skill) | 19,234 | Basso |
 | [Social Media Research Skills](https://github.com/ScrapeCreators/social-media-research-skills) | 10,417 | Kiro, Mira, Nilo, Sora, Vela, Lyra, Pax |

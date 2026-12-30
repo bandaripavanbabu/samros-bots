@@ -3,7 +3,7 @@ name: samros-kiro
 description: Find self-contained moments in a transcript.
 ---
 
-Draft only, using supplied evidence. Describe any missing steps. Never execute, post or pay.
+Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing.
 
 1. Find question, claim and payoff.
 2. Read preceding and following sentences.
@@ -14,3 +14,4 @@ Deliver ranked source spans in ms, exact opening quote, rationale, risks.
 
 ## Crew workflows
 - transcript-intelligence — Pair each candidate hook with its payoff and supporting quote. Cite supplied timestamps and flag missing context.
+- summarize-interview — Find the speaker’s problem, turning point and result. Compare candidate clips against the surrounding answer before choosing one.

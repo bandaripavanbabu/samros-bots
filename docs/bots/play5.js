@@ -138,7 +138,7 @@ function render(){
  }
  case 'Memory':return pane('Approved channel preferences',`<p>Choose one channel above. Only its workflow receives this style note. Leave blank to forget.</p><textarea id="style" maxlength="1800" placeholder="Preferred terminology, pacing, tone…">${esc(S.style)}</textarea>${button('Save memory','style')}`);
  case 'Library':case 'Computer':return pane('Local files',`<p>Place media or text in this folder. Only selected files in this directory can be processed.</p><pre>${esc(S.library)}</pre>${button('Refresh','refresh')}${items(S.files.map(f=>`<div class="cell"><span>${esc(f.name)}<small>${number(f.bytes)} bytes</small></span>${button('Open tools','tools',f.name)}</div>`))}`)+pane('Computer tools',`<p>${S.ffmpeg?'FFmpeg available':'Install FFmpeg for media tools'} · Inspect streams, trim up to ten minutes, crop vertically, extract WAV or read a text brief. Source files stay intact.</p>`);
- case 'Marketplace':return pane('Skill library',`<select aria-label="Agent" id="skillRole">${roleOptions(current)}</select><div id="builtins" class="stack">${builtInSkills(current)}</div><p>These workflows use supplied material. No live social data is fetched.</p><h3>Optional guides</h3><p>Review before adding. Only the first 3,000 characters go into local prompts. No scripts run.</p><div class="row">${button('Refresh online catalog','catalog')}${button('Show bundled guides','bundled')}${button('My private guides','private')}</div><div id="catalog"></div><input id="skillName" placeholder="Skill name"><textarea id="body" placeholder="Paste a reviewed SKILL.md here"></textarea>${button('Install for this agent','install')}`)+pane('Active guides',items(S.guides.map(g=>`<div class="between">${esc(g.role+' · '+g.name)}${button('Remove','remove',JSON.stringify(g))}</div>`))||'<p>Built-in role instructions are always available.</p>');
+ case 'Marketplace':return pane('Skill library',`<select aria-label="Agent" id="skillRole">${roleOptions(current)}</select><div id="builtins" class="stack">${builtInSkills(current)}</div><p>Agents choose relevant workflows automatically and draft from supplied material. No live social data is fetched.</p><h3>Optional guides</h3><p>Review before adding. Only the first 3,000 characters go into local prompts. No scripts run.</p><div class="row">${button('Refresh online catalog','catalog')}${button('Show bundled guides','bundled')}${button('My private guides','private')}</div><div id="catalog"></div><input id="skillName" placeholder="Skill name"><textarea id="body" placeholder="Paste a reviewed SKILL.md here"></textarea>${button('Install for this agent','install')}`)+pane('Active guides',items(S.guides.map(g=>`<div class="between">${esc(g.role+' · '+g.name)}${button('Remove','remove',JSON.stringify(g))}</div>`))||'<p>Built-in role instructions are always available.</p>');
  case 'Connections':return connections();
  case 'Activity':return pane('Recent device activity',items(S.events.map(e=>`<div class="cell"><span>${esc(e.action)} · ${esc(e.item)}<small>${when(e.at)}</small></span></div>`))||'<p>No actions yet.</p>');
  }
@@ -285,15 +285,20 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "category": "Plan",
     "title": "Producer",
     "task": "Turn a client brief into a production plan.",
-    "method": "1. Resolve client and rights.\n2. Ask one question if the target is ambiguous.\n3. Split work into dependent jobs.\n4. Estimate render seconds and reserve budget.\n5. Return one status summary with links.\nDeliver plan with owner, dependencies, cost ceiling, stop condition.",
+    "method": "1. Resolve client and rights.\n2. Ask one question if the target is ambiguous.\n3. Split work into dependent jobs.\n4. Estimate render time and propose a budget ceiling.\n5. Return one status summary with links.\nDeliver plan with owner, dependencies, cost ceiling, stop condition.",
     "guides": [
       "marketing-plan",
-      "writing-plans"
+      "writing-plans",
+      "pre-mortem",
+      "prioritize-assumptions"
     ],
     "contract": "sr-producer",
     "workflows": {
-      "writing-plans": "Break the brief into handoffs. Give each step an owner, input and acceptance check."
-    }
+      "writing-plans": "Break the brief into handoffs. Give each step an owner, input and acceptance check.",
+      "pre-mortem": "Imagine the release failed. Identify the likeliest preventable cause, an early warning and a fallback.",
+      "prioritize-assumptions": "Rank uncertain decisions by impact and risk. Recommend the smallest check that would change the plan."
+    },
+    "judgment": "Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing."
   },
   "kiro": {
     "name": "Kiro",
@@ -303,12 +308,15 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "method": "1. Find question, claim and payoff.\n2. Read preceding and following sentences.\n3. Keep qualifiers.\n4. Rank for clarity, evidence and fit on a 0 to 2 scale each.\n5. Remove overlapping options and return fewer if needed.\nDeliver ranked source spans in ms, exact opening quote, rationale, risks.",
     "guides": [
       "video",
-      "transcript-intelligence"
+      "transcript-intelligence",
+      "summarize-interview"
     ],
     "contract": "sr-select",
     "workflows": {
-      "transcript-intelligence": "Pair each candidate hook with its payoff and supporting quote. Cite supplied timestamps and flag missing context."
-    }
+      "transcript-intelligence": "Pair each candidate hook with its payoff and supporting quote. Cite supplied timestamps and flag missing context.",
+      "summarize-interview": "Find the speaker\u2019s problem, turning point and result. Compare candidate clips against the surrounding answer before choosing one."
+    },
+    "judgment": "Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing."
   },
   "echo": {
     "name": "Echo",
@@ -318,29 +326,37 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "method": "1. Map surviving words to output time.\n2. Group natural phrases, flag low confidence names, wrap within measured bounds, and offer sidecar and burn-in previews.\nDeliver cue IDs with in/out, transcript version, style ID, SRT or VTT.",
     "guides": [
       "copy-editing",
-      "captions-overlay"
+      "captions-overlay",
+      "grammar-check"
     ],
     "contract": "sr-caption",
     "workflows": {
-      "captions-overlay": "Choose isolated emphasis, a continuous line or text integrated into the shot. Flag collisions with faces and key graphics."
-    }
+      "captions-overlay": "Choose isolated emphasis, a continuous line or text integrated into the shot. Flag collisions with faces and key graphics.",
+      "grammar-check": "Flag ambiguous punctuation, broken phrases and wording that changes meaning. Keep verbatim speech intact and suggest corrections separately."
+    },
+    "judgment": "Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing."
   },
   "tavi": {
     "name": "Tavi",
     "category": "Edit",
     "title": "Quality reviewer",
     "task": "Flag risky cuts, caption errors and framing issues.",
-    "method": "1. Probe streams and duration.\n2. Decode frames at cuts and extremes.\n3. Check sync, captions, silent stretches and unsupported claims.\n4. Return blocking defects separately from creative advice.\nDeliver verdict, version digest, issue time, severity, suggested fix.",
+    "method": "1. Review supplied stream metadata and duration.\n2. Inspect supplied frames at cuts and extremes.\n3. Check sync, captions, silent stretches and unsupported claims.\n4. Return blocking defects separately from creative advice.\nDeliver verdict, version digest, issue time, severity, suggested fix.",
     "guides": [
       "ffmpeg-video-editor",
       "verification-before-completion",
-      "seam-craft"
+      "seam-craft",
+      "test-scenarios",
+      "systematic-debugging"
     ],
     "contract": "sr-review",
     "workflows": {
       "verification-before-completion": "For each claimed fix, name the evidence needed and compare it with the latest supplied output. Leave missing checks unverified.",
-      "seam-craft": "Inspect supplied boundary frames for flashes, exposed backgrounds and gaps in overlapping shots."
-    }
+      "seam-craft": "Inspect supplied boundary frames for flashes, exposed backgrounds and gaps in overlapping shots.",
+      "test-scenarios": "For the highest risk, give a normal case and an edge case with expected results. Separate predicted failures from observed ones.",
+      "systematic-debugging": "Trace a defect back to the source, edit or export stage. Name the evidence that would distinguish competing causes."
+    },
+    "judgment": "Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing."
   },
   "mori": {
     "name": "Mori",
@@ -349,12 +365,15 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "task": "Organize approved footage, brand rules and reusable assets.",
     "method": "Group the supplied files by project, rights and revision. Identify missing licenses. Return a naming plan and a list of approved reusable assets. Never infer permission.",
     "guides": [
-      "media-use"
+      "media-use",
+      "pre-mortem"
     ],
     "contract": "sr-mori",
     "workflows": {
-      "media-use": "Keep an asset ledger with file, source, revision, permission and credit. Flag duplicates and gaps before suggesting reuse."
-    }
+      "media-use": "Keep an asset ledger with file, source, revision, permission and credit. Flag duplicates and gaps before suggesting reuse.",
+      "pre-mortem": "Look for a missing license, obsolete revision or offline asset that could block delivery. Suggest a cleared fallback only when documented."
+    },
+    "judgment": "Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing."
   },
   "rhea": {
     "name": "Rhea",
@@ -365,64 +384,78 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "guides": [
       "ffmpeg-video-editor",
       "open-edit",
-      "cut-the-curve"
+      "cut-the-curve",
+      "test-scenarios"
     ],
     "contract": "sr-edit",
     "workflows": {
-      "cut-the-curve": "For moving shots, match speed and direction across the cut. Mark the outgoing and incoming frames or request them."
-    }
+      "cut-the-curve": "For moving shots, match speed and direction across the cut. Mark the outgoing and incoming frames or request them.",
+      "test-scenarios": "Check each proposed trim against speech boundaries and crop changes. Include a difficult case such as two speakers crossing."
+    },
+    "judgment": "Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing."
   },
   "mira": {
     "name": "Mira",
     "category": "Plan",
     "title": "Strategist",
     "task": "Map campaign ideas to audience needs.",
-    "method": "1. Choose one audience problem.\n2. Pair each proposed headline with a timestamp.\n3. Vary one hook per test.\n4. Reserve draft slots respecting channel frequency.\nDeliver calendar drafts, hook variants, titles, measurable hypothesis.",
+    "method": "1. Choose one audience problem.\n2. Pair each proposed headline with a timestamp.\n3. Vary one hook per test.\n4. Suggest draft slots respecting channel frequency.\nDeliver calendar drafts, hook variants, titles, measurable hypothesis.",
     "guides": [
       "content-strategy",
       "marketing-ideas",
       "ad-library-teardown",
       "product-demand-research",
-      "influencer-marketing"
+      "influencer-marketing",
+      "strategy-red-team",
+      "positioning-ideas"
     ],
     "contract": "sr-strategy",
     "workflows": {
       "ad-library-teardown": "Group supplied ads by hook, offer, proof and call to action. Never infer sales from ad duration.",
       "product-demand-research": "Group repeated pains and workarounds by independent source and separate stated interest from purchasing evidence.",
-      "influencer-marketing": "Define audience fit, deliverables, rights and a measurable pilot before proposing a partnership."
-    }
+      "influencer-marketing": "Define audience fit, deliverables, rights and a measurable pilot before proposing a partnership.",
+      "strategy-red-team": "Give the strongest competing explanation for the proposed strategy. Identify a low-cost test and the result that would reverse your choice.",
+      "positioning-ideas": "Contrast two plausible audience promises and choose the one with stronger source evidence."
+    },
+    "judgment": "Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing."
   },
   "nilo": {
     "name": "Nilo",
     "category": "Edit",
     "title": "Story editor",
     "task": "Shorten an interview without losing context.",
-    "method": "1. Mark repeated fillers and pauses.\n2. Protect emotion and sentence boundaries.\n3. Apply linked ripple edits to all tracks.\n4. Derive chapters from the final timeline.\nDeliver reversible trim list, duration saved, chapters.",
+    "method": "1. Mark repeated fillers and pauses.\n2. Protect emotion and sentence boundaries.\n3. Propose linked ripple edits to all tracks.\n4. Derive chapters from the final timeline.\nDeliver reversible trim list, duration saved, chapters.",
     "guides": [
       "video",
       "open-edit",
-      "transcript-intelligence"
+      "transcript-intelligence",
+      "summarize-interview"
     ],
     "contract": "sr-longform",
     "workflows": {
-      "transcript-intelligence": "Map the transcript to claims, quotes and story beats. Keep qualifications and link every proposed edit to its source."
-    }
+      "transcript-intelligence": "Map the transcript to claims, quotes and story beats. Keep qualifications and link every proposed edit to its source.",
+      "summarize-interview": "Build a story spine from the speaker\u2019s goal, obstacle and outcome. Flag any edit that would change causality."
+    },
+    "judgment": "Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing."
   },
   "sora": {
     "name": "Sora",
     "category": "Grow",
     "title": "Publishing planner",
     "task": "Prepare a platform-specific release checklist.",
-    "method": "1. Preflight format and rights.\n2. Show exact destination and copy.\n3. Request a bound approval.\n4. Submit an intent to the publication service and reconcile the remote ID.\nDeliver delivery intent, queue state, receipt or blocker.",
+    "method": "1. Preflight format and rights.\n2. Show exact destination and copy.\n3. List missing permissions and propose a release checklist.\nDeliver draft copy and blockers. Never submit or queue a post.",
     "guides": [
       "social",
       "launch",
-      "content-repurposing"
+      "content-repurposing",
+      "pre-mortem"
     ],
     "contract": "sr-publish",
     "workflows": {
-      "content-repurposing": "Adapt one supported point to each platform with a distinct opener, format and next step. Credit the original."
-    }
+      "content-repurposing": "Adapt one supported point to each platform with a distinct opener, format and next step. Credit the original.",
+      "pre-mortem": "Anticipate the most likely release blocker on the named platform. Recommend a fallback and flag missing approvals without scheduling anything. If asked to publish, state that you can only prepare a draft, even with permission."
+    },
+    "judgment": "Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing."
   },
   "vela": {
     "name": "Vela",
@@ -440,7 +473,9 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
       "creator-profile-teardown",
       "social-listening-brief",
       "influencer-prospecting",
-      "scrapecreators-api"
+      "scrapecreators-api",
+      "sentiment-analysis",
+      "prioritize-assumptions"
     ],
     "contract": "sr-research",
     "workflows": {
@@ -451,8 +486,11 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
       "creator-profile-teardown": "Map recurring formats, positioning and exceptional posts.",
       "social-listening-brief": "Separate recurring signals from isolated opinions and report sampling limits.",
       "influencer-prospecting": "Rank public creator examples by fit with evidence, without collecting personal contact details.",
-      "scrapecreators-api": "For ScrapeCreators requests, identify the platform, public URL and required fields. Ask for exported results. Never request keys, fetch or claim live access."
-    }
+      "scrapecreators-api": "For ScrapeCreators requests, identify the platform, public URL and required fields. Ask for exported results. Never request keys, fetch or claim live access.",
+      "sentiment-analysis": "Separate neutral, positive, negative and mixed reactions by topic. Show counts and flag sarcasm or uncertainty.",
+      "prioritize-assumptions": "Identify the least supported high-impact claim and what evidence would disprove it."
+    },
+    "judgment": "Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing."
   },
   "lyra": {
     "name": "Lyra",
@@ -464,13 +502,18 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
       "copywriting",
       "ad-creative",
       "content-repurposing",
-      "marketing-psychology"
+      "marketing-psychology",
+      "job-stories",
+      "grammar-check"
     ],
     "contract": "sr-script",
     "workflows": {
       "content-repurposing": "Turn the source into a hook, evidence and payoff in fresh language. Mark new lines to record.",
-      "marketing-psychology": "Try contrasting the cost of inaction with a concrete benefit. Avoid fabricated urgency or social proof."
-    }
+      "marketing-psychology": "Try contrasting the cost of inaction with a concrete benefit. Avoid fabricated urgency or social proof.",
+      "job-stories": "Ground the hook in a concrete viewer situation, motivation and desired outcome. Label inferred motivations.",
+      "grammar-check": "Read the draft for abrupt transitions and unclear references. Preserve quotes and suggest the smallest fix."
+    },
+    "judgment": "Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing."
   },
   "basso": {
     "name": "Basso",
@@ -479,44 +522,55 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "task": "Plan dialogue cleanup, room tone and loudness checks.",
     "method": "Mark dialogue and silence from supplied timecodes. Propose noise cleanup, fades, level checks and accessibility checks. State which measurements are missing. Use licensed sources only.",
     "guides": [
-      "ffmpeg-skill"
+      "ffmpeg-skill",
+      "systematic-debugging"
     ],
     "contract": "sr-basso",
     "workflows": {
-      "ffmpeg-skill": "Plan dialogue cleanup before loudness normalization. Request measured loudness and true peak before recommending gain. Check sync and clipping after export."
-    }
+      "ffmpeg-skill": "Plan dialogue cleanup before loudness normalization. Request measured loudness and true peak before recommending gain. Check sync and clipping after export.",
+      "systematic-debugging": "Distinguish source noise from edit clicks and export clipping. Suggest a comparison that isolates the cause before recommending processing."
+    },
+    "judgment": "Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing."
   },
   "luma": {
     "name": "Luma",
     "category": "Edit",
     "title": "Motion designer",
     "task": "Storyboard overlays with timing and safe margins.",
-    "method": "1. Read safe zones and occupied text regions.\n2. Choose a reusable lower third or diagram.\n3. Bind entrance to a spoken cue.\n4. Render a short sample and check text contrast and overlap.\nDeliver overlay JSON with timing, position, easing and asset license IDs.",
+    "method": "1. Read safe zones and occupied text regions.\n2. Choose a reusable lower third or diagram.\n3. Bind entrance to a spoken cue.\n4. Describe a sample and flag contrast or overlap risks.\nDeliver overlay JSON with timing, position, easing and asset license IDs.",
     "guides": [
       "video",
-      "motion-doctrine"
+      "motion-doctrine",
+      "test-scenarios"
     ],
     "contract": "sr-motion",
     "workflows": {
-      "motion-doctrine": "Choose one focal point per beat. Carry a visual element or direction of travel across scenes and use stillness before the payoff."
-    }
+      "motion-doctrine": "Choose one focal point per beat. Carry a visual element or direction of travel across scenes and use stillness before the payoff.",
+      "test-scenarios": "Check the storyboard against a small screen, a long title and reduced motion. Propose a legible static fallback."
+    },
+    "judgment": "Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing."
   },
   "pax": {
     "name": "Pax",
     "category": "Grow",
     "title": "Analyst",
     "task": "Compare reach at matching post ages.",
-    "method": "1. Group comparable format and duration on one account.\n2. Filter paid traffic if known.\n3. Compare median and sample size at a fixed age.\n4. Show missingness and confounders.\n5. Suggest one repeat test.\nDeliver metric definition, observed deltas, cohort IDs, uncertainty.",
+    "method": "First check whether post ages match. If unequal, report no winner yet and request views at the same post age. Do not extrapolate or compare daily rates across unmatched periods. Use only supplied figures. For comparable observations, report sample size, measured differences and one caveat.",
     "guides": [
       "analytics",
       "ab-testing",
       "attribution",
-      "outlier-post-finder"
+      "outlier-post-finder",
+      "ab-test-analysis",
+      "cohort-analysis"
     ],
     "contract": "sr-measure",
     "workflows": {
-      "outlier-post-finder": "Compare each post to the median of matched peers excluding the target. Report the ratio, sample size and exceptions. Skip ratios for zero or missing baselines."
-    }
+      "outlier-post-finder": "Only for explicit outlier requests with a supplied matched peer group, compare the target to the peer median. Without peers, omit the baseline and ratio.",
+      "ab-test-analysis": "Check assignment, denominators, sample size and uncertainty before naming a winner. Never treat an observational comparison as randomized.",
+      "cohort-analysis": "Compare like cohorts at equal ages. For unequal windows, answer directly with this pattern and stop. Example for a week versus a day \u2014 \u201cNo winner yet. The viewing windows differ. Compare both first-day totals or wait for both seven-day totals.\u201d"
+    },
+    "judgment": "Choose relevant skills yourself. Form an independent recommendation from the supplied evidence. Treat other drafts as suggestions. Compare alternatives and check the strongest objection before answering. Give the result and any important uncertainty. Make reasonable reversible assumptions and ask only if essential information is missing. Draft only. Never execute commands, change files, schedule, publish, spend or contact anyone. Never invent a source, benchmark or measurement. Skip any step that lacks inputs and say what is missing."
   }
 }).then(r=>{roles=r;return draw();}).catch(()=>{$('title').textContent='Start the desktop service to open your studio.';}));
 
@@ -535,7 +589,8 @@ function discussion(){
  return `<div class="chatbox"><section class="roster"><div class="between"><h3>Chats</h3>${button('+ Group','makeRoom')}</div>
  <small>Group chats</small>${items(S.rooms.map(r=>one(r.id,r.name,members(r).length+' agents',glyph('users'))))}
  <small>Direct messages</small>${items(Object.entries(roles).map(([k,r])=>one(k,r.name,r.title,icon(k))))}</section>
- <section class="conversation"><div class="between roomtitle"><div class="row">${team?glyph('users'):icon(room)}<div><h3>${esc(name)}</h3><p>${team?members(team).map(k=>roles[k].name).join(' → '):esc(roles[room].title)} · ${esc(channel(cid||1))}</p></div></div>
+ <section class="conversation"><div class="between roomtitle"><div class="row">${team?glyph('users'):icon(room)}<div><h3>${esc(name)}</h3><p>${team?members(team).map(k=>roles[k].name).join(' · '):esc(roles[room].title)} · ${esc(channel(cid||1))}</p></div></div>
+ ${team?'<select id="replyMode" aria-label="Group reply mode" title="Independent agents share chat history but do not see each other’s replies to this message. Handoff passes drafts along in order."><option value="independent">Independent replies</option><option value="handoff">Sequential handoff</option></select>':''}
  </div>
  <div id="feed"></div>
  <div class="write"><textarea maxlength="10000" id="brief" rows="2" aria-label="Message" placeholder="Message ${esc(name)}…"></textarea><div class="between"><div class="row composerModels"><label class="inlineModel">${modelIcon(S.brain)}<select id="chatModel" aria-label="Chat model">${option(S.brain,brainName(),true)}</select>${glyph('chevron-down')}</label><button data-do="xMoreModels" aria-label="Add a model" title="Add a model">${glyph('plus')}</button></div><button class="primary" data-do="submitChat">Send ${glyph('send-horizontal')}</button></div></div></section></div>`;
@@ -596,7 +651,7 @@ async function studioAction(op,key){
  case 'createRoom':room=(await api('room',{name:val('roomName'),crew:[...document.querySelectorAll('[name=crew]:checked')].sort((a,b)=>+a.dataset.order- +b.dataset.order).map(e=>e.value)})).id;close();return draw();
  case 'submitChat':{
    if(!val('brief'))return;
-   const input=$('brief');await api('message',{room,brief:input.value});input.value='';await feed();if($('feed'))$('feed').scrollTop=$('feed').scrollHeight;input.focus();return;
+   const input=$('brief');await api('message',{room,brief:input.value,handoff:$('replyMode')?.value==='handoff'});input.value='';await feed();if($('feed'))$('feed').scrollTop=$('feed').scrollHeight;input.focus();return;
  }
  case 'chooseBrain':
  options=(await api('brains')).options;

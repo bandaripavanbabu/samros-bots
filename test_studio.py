@@ -3,6 +3,30 @@ from unittest.mock import patch
 from test_desk import Desk as _Base
 import studio,control,os
 class StudioChecks(_Base):
+    def check_reply_mode(self, **kwargs):
+        room=self.call('room',name='Panel',crew=['sam','pax'])['id']
+        self.call('message',room=room,brief='Compare the two hooks',**kwargs)
+        control.tick(self.c)
+        self.c.execute("update jobs set state='done',result='UNIQUE_FIRST_OPINION'")
+        control.tick(self.c)
+        row=self.c.execute("select * from jobs where role='pax'").fetchone()
+        draft=control.enrich(self.c,dict(row))
+        self.assertIn('Compare the two hooks',draft['brief'])
+        self.assertEqual('UNIQUE_FIRST_OPINION' in draft['brief'], kwargs.get('handoff',False))
+        self.c.execute("update jobs set state='done',result='SECOND_OPINION' where role='pax'")
+        control.tick(self.c)
+        self.call('message',room=room,brief='Summarize the previous round')
+        control.tick(self.c)
+        later=control.enrich(self.c,dict(self.c.execute("select * from jobs where state='queued'").fetchone()))
+        self.assertIn('UNIQUE_FIRST_OPINION',later['brief'])
+        self.assertIn('SECOND_OPINION',later['brief'])
+
+    def test_independent_by_default(self):
+        self.check_reply_mode()
+
+    def test_explicit_handoff(self):
+        self.check_reply_mode(handoff=True)
+
     def test_rooms(self):
         room=self.call('room',name='Team',crew=['sam','pax'])['id']
         self.call('message',room=room,brief='sample')
