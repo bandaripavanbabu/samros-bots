@@ -32,7 +32,7 @@ async function feed(){
    last=m.id;
    if(!m.role)return s+`<p class="pending">${esc(m.status)} · ${when(m.due)}</p>`;
    return s+`<div class="response ${['running','queued'].includes(m.state)?'pending':''}">${icon(m.role,m.state==='running'?'thinking':'idle')}<div><b>${esc(roles[m.role].name)}</b><small>${when(m.due)}</small><div class="reply">${esc(m.result||(m.state==='running'?'Thinking…':m.state)).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>')}</div>${m.state==='done'?button('Save to library','export',m.job):''}</div></div>`;
- }))||`<div class="welcome">${icon(roles[room]?room:'sam')}<h2>${roles[room]?'Hey, I’m '+esc(roles[room].name)+'.':esc(S.rooms.find(r=>r.id===room).name)}</h2><p>${roles[room]?esc(roles[room].task):'Send a message to start collaborating.'}</p></div>`;
+ }))||`<div class="welcome">${icon(roles[room]?room:'sam')}<h2>${roles[room]?'Hey, I’m '+esc(roles[room].name)+'.':esc(S.rooms.find(r=>r.id===room).name)}</h2><p>${roles[room]?esc(roles[room].task)+'<br><small>'+esc(Object.keys(roles[room].workflows||{}).map(workflowTitle).join(' · '))+'</small>' :'Send a message to start collaborating.'}</p></div>`;
  document.querySelectorAll('.roomtitle samros-agent').forEach(a=>a.setAttribute('state',el.querySelector('.pending')?'thinking':'idle'));
  if(end)el.scrollTop=el.scrollHeight;
 }

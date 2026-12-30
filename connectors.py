@@ -12,6 +12,15 @@ CONFIG=Path.home()/'.samros'/'connectors.json'
 
 def call(d):
     if d['op']=='bundled':
+        role=d.get('role')
+        if role:
+            roles=json.loads((BASE/'kit/roles.json').read_text())
+            if role not in roles:
+                raise ValueError('Unknown agent')
+            folder=BASE/'kit/agents'/role
+            guides=sorted((folder/'references').glob('*.md'))
+            return {'entries':[{'name':'samros-'+role,'body':(folder/'skills'/('samros-'+role)/'SKILL.md').read_text()}]+
+                    [{'name':f.stem,'body':f.read_text()[:30000]} for f in guides]}
         return {'entries':[{'name':f.parent.name,'body':f.read_text()[:30000]}
                  for f in sorted((BASE/'kit').glob('**/skills/samros-*/SKILL.md'))]}
     if d['op']=='catalog':

@@ -49,7 +49,8 @@ async function demoAPI(op,d){
  const field=op==='video'?'videos':'contacts';example[field]=example[field].filter(v=>v.id!==d.id);example[field].push({...d,views:+d.views||0,id:d.id||exampleId()});return {}}
  case 'deleteVideo':example.videos=example.videos.filter(v=>v.id!==d.id);return {};
  case 'metric':example.metrics.push({...d,views:+d.views,engaged:+d.engaged});return {};
- case 'bundled':case 'catalog':return {entries:Object.values(roles).map(r=>({name:r.title,body:r.method}))};
+ case 'bundled':return {entries:Object.entries(roles[d.role].workflows).map(([name,body])=>({name,body}))};
+ case 'catalog':return {entries:Object.values(roles).map(r=>({name:r.title,body:r.method}))};
  case 'connect':if(d.service==='Gmail inbox')return {mail:[{Subject:'First cut ready for review',From:'Demo studio'}]};break;
  case 'install':example.guides.push(d);return {};
  case 'remove':example.guides=example.guides.filter(g=>g.name!==d.name);return {};

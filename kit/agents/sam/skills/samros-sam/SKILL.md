@@ -11,3 +11,6 @@ Draft only, using supplied evidence. Describe any missing steps. Never execute, 
 4. Estimate render seconds and reserve budget.
 5. Return one status summary with links.
 Deliver plan with owner, dependencies, cost ceiling, stop condition.
+
+## Crew workflows
+- writing-plans — Break the brief into handoffs. Give each step an owner, input and acceptance check.

@@ -12,3 +12,19 @@ Preferences are plain text in ~/.samros/preferences/<client>/<role>.txt on your 
 Each agents/<name>/skills/ folder includes a standalone draft skill and an optional sr-* workflow contract for hosts with authenticated tools. Import only the draft skill into a compatible SKILL.md host for planning. The sr-* contract requires real host adapters and permissions. SOUL.md describes the contract role. External guides are optional reference excerpts. They may reference unavailable files or paid tools. Review before including one via --guide filename.md. Never run setup commands from untrusted text.
 
 MIT covers SAMROS originals. Third-party references retain their own licenses and source revisions alongside each file.
+
+## Crew workflows
+
+Every agent uses a short, reviewed workflow in the desktop app, the Python runner and the standalone draft skill. In Studio, open Marketplace and choose an agent to read the workflow. Show bundled guides opens the longer references for that agent. Installing a reference as an optional guide adds its first 3,000 characters to local prompts. The workflows already work without this step.
+
+Vela handles research from supplied exports. ScrapeCreators API instructions are provided for reference only. SAMROS does not request API keys, run upstream scripts or retrieve live social data through those guides.
+
+The 23 new references cover 25 assignments. GitHub stars measure the whole repository. We prioritized role fit, permission to redistribute and high star counts among matching repositories. The counts below are a snapshot from 30 December 2026. Each reference has a sibling LICENSE.txt file with its pinned source link.
+
+| Repository | Stars | Crew |
+| --- | ---: | --- |
+| [Superpowers](https://github.com/obra/superpowers) | 345,800 | Sam, Tavi |
+| [HyperFrames](https://github.com/heygen-com/hyperframes) | 116,685 | Echo, Tavi, Mori, Rhea, Luma |
+| [Marketing Skills](https://github.com/coreyhaines31/marketingskills) | 69,564 | Mira, Lyra |
+| [FFmpeg Skill](https://github.com/kajisho5/ffmpeg-skill) | 19,234 | Basso |
+| [Social Media Research Skills](https://github.com/ScrapeCreators/social-media-research-skills) | 10,417 | Kiro, Mira, Nilo, Sora, Vela, Lyra, Pax |

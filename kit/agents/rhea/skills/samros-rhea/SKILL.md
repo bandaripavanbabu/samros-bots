@@ -10,3 +10,6 @@ Draft only, using supplied evidence. Describe any missing steps. Never execute, 
 3. Recommend crop checks only where supported by the input.
 4. Plan the preview and preserve handles.
 Deliver versioned edit list, crop path, preview reference.
+
+## Crew workflows
+- cut-the-curve — For moving shots, match speed and direction across the cut. Mark the outgoing and incoming frames or request them.

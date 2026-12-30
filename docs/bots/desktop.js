@@ -68,12 +68,18 @@ function render(){
  }
  case 'Memory':return pane('Approved channel preferences',`<p>Choose one channel above. Only its workflow receives this style note. Leave blank to forget.</p><textarea id="style" maxlength="1800" placeholder="Preferred terminology, pacing, tone…">${esc(S.style)}</textarea>${button('Save memory','style')}`);
  case 'Library':case 'Computer':return pane('Local files',`<p>Place media or text in this folder. Only selected files in this directory can be processed.</p><pre>${esc(S.library)}</pre>${button('Refresh','refresh')}${items(S.files.map(f=>`<div class="cell"><span>${esc(f.name)}<small>${number(f.bytes)} bytes</small></span>${button('Open tools','tools',f.name)}</div>`))}`)+pane('Computer tools',`<p>${S.ffmpeg?'FFmpeg available':'Install FFmpeg for media tools'} · Inspect streams, trim up to ten minutes, crop vertically, extract WAV or read a text brief. Source files stay intact.</p>`);
- case 'Marketplace':return pane('Skill library',`<p>Choose an agent and review a Markdown skill before adding it. Only the first 3,000 characters go into local prompts. No scripts run.</p><select id="skillRole">${roleOptions(current)}</select><div class="row">${button('Refresh online catalog','catalog')}${button('Show bundled guides','bundled')}${button('My private guides','private')}</div><div id="catalog"></div><input id="skillName" placeholder="Skill name"><textarea id="body" placeholder="Paste a reviewed SKILL.md here"></textarea>${button('Install for this agent','install')}`)+pane('Active guides',items(S.guides.map(g=>`<div class="between">${esc(g.role+' · '+g.name)}${button('Remove','remove',JSON.stringify(g))}</div>`))||'<p>Built-in role instructions are always available.</p>');
+ case 'Marketplace':return pane('Skill library',`<select aria-label="Agent" id="skillRole">${roleOptions(current)}</select><div id="builtins" class="stack">${builtInSkills(current)}</div><p>These workflows use supplied material. No live social data is fetched.</p><h3>Optional guides</h3><p>Review before adding. Only the first 3,000 characters go into local prompts. No scripts run.</p><div class="row">${button('Refresh online catalog','catalog')}${button('Show bundled guides','bundled')}${button('My private guides','private')}</div><div id="catalog"></div><input id="skillName" placeholder="Skill name"><textarea id="body" placeholder="Paste a reviewed SKILL.md here"></textarea>${button('Install for this agent','install')}`)+pane('Active guides',items(S.guides.map(g=>`<div class="between">${esc(g.role+' · '+g.name)}${button('Remove','remove',JSON.stringify(g))}</div>`))||'<p>Built-in role instructions are always available.</p>');
  case 'Connections':return connections();
  case 'Activity':return pane('Recent device activity',items(S.events.map(e=>`<div class="cell"><span>${esc(e.action)} · ${esc(e.item)}<small>${when(e.at)}</small></span></div>`))||'<p>No actions yet.</p>');
  }
 }
 function directory(){sourceList()}
+const workflowTitle=id=>id==='scrapecreators-api'?'ScrapeCreators export planning':id.replaceAll('-',' ').replace(/^./,s=>s.toUpperCase());
+function builtInSkills(key){
+ const role=roles[key];
+ return '<h3>'+esc(role.name)+' · Built-in workflows</h3>'+items(Object.entries(role.workflows||{}).map(([id,note])=>
+  `<details><summary>${esc(workflowTitle(id))}</summary><p>${esc(note)}</p></details>`));
+}
 async function draw(){
  const id=++ticket;
  clearInterval(watch);clearInterval(window.chatWatch);
@@ -88,6 +94,11 @@ async function draw(){
  document.body.classList.toggle('inchat',tab==='Chat');document.body.classList.toggle('inflow',tab==='Automations');
  $('view').innerHTML=render();initStudio();init4();initCanvas();
  if($('find')){offset=0;directory();$('find').oninput=()=>{offset=0;directory();};}
+ if($('skillRole'))$('skillRole').onchange=()=>{
+   current=val('skillRole');
+   $('builtins').innerHTML=builtInSkills(current);
+   $('catalog').replaceChildren();
+ };
  if($('flow'))$('flow').onchange=()=>{$('agentLabel').hidden=val('flow')!=='solo';};
  if(tab==='Chat')window.chatWatch=setInterval(()=>{if(!document.hidden&&document.querySelector('#feed .pending'))feed().catch(()=>{});},240);
  if(['Chat','Tasks','Inbox'].includes(tab)){
@@ -169,7 +180,10 @@ async function action(op,key,b){
    b.nextElementSibling.textContent=result.result;return;
  }
  if(['catalog','bundled','private'].includes(op)){
-   const list=await api(op,{role:val('skillRole')});if(!list.entries.length)show('No matching guides for this role.');
+   const role=val('skillRole');
+   const list=await api(op,{role});
+   if(!$('skillRole')||val('skillRole')!==role)return;
+   if(!list.entries.length)show('No matching guides for this role.');
    $('catalog').innerHTML=items(list.entries.map((e,i)=>button(e.name,'pick',i)));
    $('catalog').entries=list.entries;return;
  }

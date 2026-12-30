@@ -10,3 +10,6 @@ Draft only, using supplied evidence. Describe any missing steps. Never execute, 
 3. Request a bound approval.
 4. Submit an intent to the publication service and reconcile the remote ID.
 Deliver delivery intent, queue state, receipt or blocker.
+
+## Crew workflows
+- content-repurposing — Adapt one supported point to each platform with a distinct opener, format and next step. Credit the original.

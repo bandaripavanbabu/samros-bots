@@ -50,7 +50,8 @@ async function demoAPI(op,d){
  const field=op==='video'?'videos':'contacts';example[field]=example[field].filter(v=>v.id!==d.id);example[field].push({...d,views:+d.views||0,id:d.id||exampleId()});return {}}
  case 'deleteVideo':example.videos=example.videos.filter(v=>v.id!==d.id);return {};
  case 'metric':example.metrics.push({...d,views:+d.views,engaged:+d.engaged});return {};
- case 'bundled':case 'catalog':return {entries:Object.values(roles).map(r=>({name:r.title,body:r.method}))};
+ case 'bundled':return {entries:Object.entries(roles[d.role].workflows).map(([name,body])=>({name,body}))};
+ case 'catalog':return {entries:Object.values(roles).map(r=>({name:r.title,body:r.method}))};
  case 'connect':if(d.service==='Gmail inbox')return {mail:[{Subject:'First cut ready for review',From:'Demo studio'}]};break;
  case 'install':example.guides.push(d);return {};
  case 'remove':example.guides=example.guides.filter(g=>g.name!==d.name);return {};
@@ -137,12 +138,18 @@ function render(){
  }
  case 'Memory':return pane('Approved channel preferences',`<p>Choose one channel above. Only its workflow receives this style note. Leave blank to forget.</p><textarea id="style" maxlength="1800" placeholder="Preferred terminology, pacing, tone…">${esc(S.style)}</textarea>${button('Save memory','style')}`);
  case 'Library':case 'Computer':return pane('Local files',`<p>Place media or text in this folder. Only selected files in this directory can be processed.</p><pre>${esc(S.library)}</pre>${button('Refresh','refresh')}${items(S.files.map(f=>`<div class="cell"><span>${esc(f.name)}<small>${number(f.bytes)} bytes</small></span>${button('Open tools','tools',f.name)}</div>`))}`)+pane('Computer tools',`<p>${S.ffmpeg?'FFmpeg available':'Install FFmpeg for media tools'} · Inspect streams, trim up to ten minutes, crop vertically, extract WAV or read a text brief. Source files stay intact.</p>`);
- case 'Marketplace':return pane('Skill library',`<p>Choose an agent and review a Markdown skill before adding it. Only the first 3,000 characters go into local prompts. No scripts run.</p><select id="skillRole">${roleOptions(current)}</select><div class="row">${button('Refresh online catalog','catalog')}${button('Show bundled guides','bundled')}${button('My private guides','private')}</div><div id="catalog"></div><input id="skillName" placeholder="Skill name"><textarea id="body" placeholder="Paste a reviewed SKILL.md here"></textarea>${button('Install for this agent','install')}`)+pane('Active guides',items(S.guides.map(g=>`<div class="between">${esc(g.role+' · '+g.name)}${button('Remove','remove',JSON.stringify(g))}</div>`))||'<p>Built-in role instructions are always available.</p>');
+ case 'Marketplace':return pane('Skill library',`<select aria-label="Agent" id="skillRole">${roleOptions(current)}</select><div id="builtins" class="stack">${builtInSkills(current)}</div><p>These workflows use supplied material. No live social data is fetched.</p><h3>Optional guides</h3><p>Review before adding. Only the first 3,000 characters go into local prompts. No scripts run.</p><div class="row">${button('Refresh online catalog','catalog')}${button('Show bundled guides','bundled')}${button('My private guides','private')}</div><div id="catalog"></div><input id="skillName" placeholder="Skill name"><textarea id="body" placeholder="Paste a reviewed SKILL.md here"></textarea>${button('Install for this agent','install')}`)+pane('Active guides',items(S.guides.map(g=>`<div class="between">${esc(g.role+' · '+g.name)}${button('Remove','remove',JSON.stringify(g))}</div>`))||'<p>Built-in role instructions are always available.</p>');
  case 'Connections':return connections();
  case 'Activity':return pane('Recent device activity',items(S.events.map(e=>`<div class="cell"><span>${esc(e.action)} · ${esc(e.item)}<small>${when(e.at)}</small></span></div>`))||'<p>No actions yet.</p>');
  }
 }
 function directory(){sourceList()}
+const workflowTitle=id=>id==='scrapecreators-api'?'ScrapeCreators export planning':id.replaceAll('-',' ').replace(/^./,s=>s.toUpperCase());
+function builtInSkills(key){
+ const role=roles[key];
+ return '<h3>'+esc(role.name)+' · Built-in workflows</h3>'+items(Object.entries(role.workflows||{}).map(([id,note])=>
+  `<details><summary>${esc(workflowTitle(id))}</summary><p>${esc(note)}</p></details>`));
+}
 async function draw(){
  const id=++ticket;
  clearInterval(watch);clearInterval(window.chatWatch);
@@ -157,6 +164,11 @@ async function draw(){
  document.body.classList.toggle('inchat',tab==='Chat');document.body.classList.toggle('inflow',tab==='Automations');
  $('view').innerHTML=render();initStudio();init4();initCanvas();
  if($('find')){offset=0;directory();$('find').oninput=()=>{offset=0;directory();};}
+ if($('skillRole'))$('skillRole').onchange=()=>{
+   current=val('skillRole');
+   $('builtins').innerHTML=builtInSkills(current);
+   $('catalog').replaceChildren();
+ };
  if($('flow'))$('flow').onchange=()=>{$('agentLabel').hidden=val('flow')!=='solo';};
  if(tab==='Chat')window.chatWatch=setInterval(()=>{if(!document.hidden&&document.querySelector('#feed .pending'))feed().catch(()=>{});},240);
  if(['Chat','Tasks','Inbox'].includes(tab)){
@@ -238,7 +250,10 @@ async function action(op,key,b){
    b.nextElementSibling.textContent=result.result;return;
  }
  if(['catalog','bundled','private'].includes(op)){
-   const list=await api(op,{role:val('skillRole')});if(!list.entries.length)show('No matching guides for this role.');
+   const role=val('skillRole');
+   const list=await api(op,{role});
+   if(!$('skillRole')||val('skillRole')!==role)return;
+   if(!list.entries.length)show('No matching guides for this role.');
    $('catalog').innerHTML=items(list.entries.map((e,i)=>button(e.name,'pick',i)));
    $('catalog').entries=list.entries;return;
  }
@@ -272,9 +287,13 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "task": "Turn a client brief into a production plan.",
     "method": "1. Resolve client and rights.\n2. Ask one question if the target is ambiguous.\n3. Split work into dependent jobs.\n4. Estimate render seconds and reserve budget.\n5. Return one status summary with links.\nDeliver plan with owner, dependencies, cost ceiling, stop condition.",
     "guides": [
-      "marketing-plan"
+      "marketing-plan",
+      "writing-plans"
     ],
-    "contract": "sr-producer"
+    "contract": "sr-producer",
+    "workflows": {
+      "writing-plans": "Break the brief into handoffs. Give each step an owner, input and acceptance check."
+    }
   },
   "kiro": {
     "name": "Kiro",
@@ -283,9 +302,13 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "task": "Find self-contained moments in a transcript.",
     "method": "1. Find question, claim and payoff.\n2. Read preceding and following sentences.\n3. Keep qualifiers.\n4. Rank for clarity, evidence and fit on a 0 to 2 scale each.\n5. Remove overlapping options and return fewer if needed.\nDeliver ranked source spans in ms, exact opening quote, rationale, risks.",
     "guides": [
-      "video"
+      "video",
+      "transcript-intelligence"
     ],
-    "contract": "sr-select"
+    "contract": "sr-select",
+    "workflows": {
+      "transcript-intelligence": "Pair each candidate hook with its payoff and supporting quote. Cite supplied timestamps and flag missing context."
+    }
   },
   "echo": {
     "name": "Echo",
@@ -294,9 +317,13 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "task": "Break dialogue into readable subtitle cues.",
     "method": "1. Map surviving words to output time.\n2. Group natural phrases, flag low confidence names, wrap within measured bounds, and offer sidecar and burn-in previews.\nDeliver cue IDs with in/out, transcript version, style ID, SRT or VTT.",
     "guides": [
-      "copy-editing"
+      "copy-editing",
+      "captions-overlay"
     ],
-    "contract": "sr-caption"
+    "contract": "sr-caption",
+    "workflows": {
+      "captions-overlay": "Choose isolated emphasis, a continuous line or text integrated into the shot. Flag collisions with faces and key graphics."
+    }
   },
   "tavi": {
     "name": "Tavi",
@@ -305,9 +332,15 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "task": "Flag risky cuts, caption errors and framing issues.",
     "method": "1. Probe streams and duration.\n2. Decode frames at cuts and extremes.\n3. Check sync, captions, silent stretches and unsupported claims.\n4. Return blocking defects separately from creative advice.\nDeliver verdict, version digest, issue time, severity, suggested fix.",
     "guides": [
-      "ffmpeg-video-editor"
+      "ffmpeg-video-editor",
+      "verification-before-completion",
+      "seam-craft"
     ],
-    "contract": "sr-review"
+    "contract": "sr-review",
+    "workflows": {
+      "verification-before-completion": "For each claimed fix, name the evidence needed and compare it with the latest supplied output. Leave missing checks unverified.",
+      "seam-craft": "Inspect supplied boundary frames for flashes, exposed backgrounds and gaps in overlapping shots."
+    }
   },
   "mori": {
     "name": "Mori",
@@ -315,8 +348,13 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "title": "Media librarian",
     "task": "Organize approved footage, brand rules and reusable assets.",
     "method": "Group the supplied files by project, rights and revision. Identify missing licenses. Return a naming plan and a list of approved reusable assets. Never infer permission.",
-    "guides": [],
-    "contract": "sr-mori"
+    "guides": [
+      "media-use"
+    ],
+    "contract": "sr-mori",
+    "workflows": {
+      "media-use": "Keep an asset ledger with file, source, revision, permission and credit. Flag duplicates and gaps before suggesting reuse."
+    }
   },
   "rhea": {
     "name": "Rhea",
@@ -326,9 +364,13 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "method": "1. Map source time to timeline.\n2. Without frames, mark visuals unknown. Never infer expressions or actions from text.\n3. Recommend crop checks only where supported by the input.\n4. Plan the preview and preserve handles.\nDeliver versioned edit list, crop path, preview reference.",
     "guides": [
       "ffmpeg-video-editor",
-      "open-edit"
+      "open-edit",
+      "cut-the-curve"
     ],
-    "contract": "sr-edit"
+    "contract": "sr-edit",
+    "workflows": {
+      "cut-the-curve": "For moving shots, match speed and direction across the cut. Mark the outgoing and incoming frames or request them."
+    }
   },
   "mira": {
     "name": "Mira",
@@ -338,9 +380,17 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "method": "1. Choose one audience problem.\n2. Pair each proposed headline with a timestamp.\n3. Vary one hook per test.\n4. Reserve draft slots respecting channel frequency.\nDeliver calendar drafts, hook variants, titles, measurable hypothesis.",
     "guides": [
       "content-strategy",
-      "marketing-ideas"
+      "marketing-ideas",
+      "ad-library-teardown",
+      "product-demand-research",
+      "influencer-marketing"
     ],
-    "contract": "sr-strategy"
+    "contract": "sr-strategy",
+    "workflows": {
+      "ad-library-teardown": "Group supplied ads by hook, offer, proof and call to action. Never infer sales from ad duration.",
+      "product-demand-research": "Group repeated pains and workarounds by independent source and separate stated interest from purchasing evidence.",
+      "influencer-marketing": "Define audience fit, deliverables, rights and a measurable pilot before proposing a partnership."
+    }
   },
   "nilo": {
     "name": "Nilo",
@@ -350,9 +400,13 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "method": "1. Mark repeated fillers and pauses.\n2. Protect emotion and sentence boundaries.\n3. Apply linked ripple edits to all tracks.\n4. Derive chapters from the final timeline.\nDeliver reversible trim list, duration saved, chapters.",
     "guides": [
       "video",
-      "open-edit"
+      "open-edit",
+      "transcript-intelligence"
     ],
-    "contract": "sr-longform"
+    "contract": "sr-longform",
+    "workflows": {
+      "transcript-intelligence": "Map the transcript to claims, quotes and story beats. Keep qualifications and link every proposed edit to its source."
+    }
   },
   "sora": {
     "name": "Sora",
@@ -362,9 +416,13 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "method": "1. Preflight format and rights.\n2. Show exact destination and copy.\n3. Request a bound approval.\n4. Submit an intent to the publication service and reconcile the remote ID.\nDeliver delivery intent, queue state, receipt or blocker.",
     "guides": [
       "social",
-      "launch"
+      "launch",
+      "content-repurposing"
     ],
-    "contract": "sr-publish"
+    "contract": "sr-publish",
+    "workflows": {
+      "content-repurposing": "Adapt one supported point to each platform with a distinct opener, format and next step. Credit the original."
+    }
   },
   "vela": {
     "name": "Vela",
@@ -374,9 +432,27 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "method": "1. Collect URL, platform, creator, date and observation time.\n2. Compare recent and prior periods.\n3. Inspect the opening where possible.\n4. Distinguish patterns from guesses and include a counterexample.\nDeliver source cards, hook notes, baseline, confidence.",
     "guides": [
       "customer-research",
-      "competitors"
+      "competitors",
+      "trend-discovery",
+      "competitor-social-research",
+      "comment-mining",
+      "audience-research",
+      "creator-profile-teardown",
+      "social-listening-brief",
+      "influencer-prospecting",
+      "scrapecreators-api"
     ],
-    "contract": "sr-research"
+    "contract": "sr-research",
+    "workflows": {
+      "trend-discovery": "Check recency and independent examples before calling something a trend.",
+      "competitor-social-research": "Compare competitors over matched windows and identify an underserved topic.",
+      "comment-mining": "Cluster audience questions and objections with anonymized examples and counts.",
+      "audience-research": "Distinguish measured audience data from proxies. Flag unknown demographics.",
+      "creator-profile-teardown": "Map recurring formats, positioning and exceptional posts.",
+      "social-listening-brief": "Separate recurring signals from isolated opinions and report sampling limits.",
+      "influencer-prospecting": "Rank public creator examples by fit with evidence, without collecting personal contact details.",
+      "scrapecreators-api": "For ScrapeCreators requests, identify the platform, public URL and required fields. Ask for exported results. Never request keys, fetch or claim live access."
+    }
   },
   "lyra": {
     "name": "Lyra",
@@ -386,9 +462,15 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "method": "1. Outline hook, context and payoff.\n2. Separate verbatim excerpts from proposed narration.\n3. Estimate duration aloud and label pickups.\n4. Attach evidence IDs to factual claims.\nDeliver script lines, source links, pickup list, estimated length.",
     "guides": [
       "copywriting",
-      "ad-creative"
+      "ad-creative",
+      "content-repurposing",
+      "marketing-psychology"
     ],
-    "contract": "sr-script"
+    "contract": "sr-script",
+    "workflows": {
+      "content-repurposing": "Turn the source into a hook, evidence and payoff in fresh language. Mark new lines to record.",
+      "marketing-psychology": "Try contrasting the cost of inaction with a concrete benefit. Avoid fabricated urgency or social proof."
+    }
   },
   "basso": {
     "name": "Basso",
@@ -396,8 +478,13 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "title": "Sound editor",
     "task": "Plan dialogue cleanup, room tone and loudness checks.",
     "method": "Mark dialogue and silence from supplied timecodes. Propose noise cleanup, fades, level checks and accessibility checks. State which measurements are missing. Use licensed sources only.",
-    "guides": [],
-    "contract": "sr-basso"
+    "guides": [
+      "ffmpeg-skill"
+    ],
+    "contract": "sr-basso",
+    "workflows": {
+      "ffmpeg-skill": "Plan dialogue cleanup before loudness normalization. Request measured loudness and true peak before recommending gain. Check sync and clipping after export."
+    }
   },
   "luma": {
     "name": "Luma",
@@ -406,9 +493,13 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "task": "Storyboard overlays with timing and safe margins.",
     "method": "1. Read safe zones and occupied text regions.\n2. Choose a reusable lower third or diagram.\n3. Bind entrance to a spoken cue.\n4. Render a short sample and check text contrast and overlap.\nDeliver overlay JSON with timing, position, easing and asset license IDs.",
     "guides": [
-      "video"
+      "video",
+      "motion-doctrine"
     ],
-    "contract": "sr-motion"
+    "contract": "sr-motion",
+    "workflows": {
+      "motion-doctrine": "Choose one focal point per beat. Carry a visual element or direction of travel across scenes and use stillness before the payoff."
+    }
   },
   "pax": {
     "name": "Pax",
@@ -419,9 +510,13 @@ window.addEventListener('DOMContentLoaded',()=>Promise.resolve({
     "guides": [
       "analytics",
       "ab-testing",
-      "attribution"
+      "attribution",
+      "outlier-post-finder"
     ],
-    "contract": "sr-measure"
+    "contract": "sr-measure",
+    "workflows": {
+      "outlier-post-finder": "Compare each post to the median of matched peers excluding the target. Report the ratio, sample size and exceptions. Skip ratios for zero or missing baselines."
+    }
   }
 }).then(r=>{roles=r;return draw();}).catch(()=>{$('title').textContent='Start the desktop service to open your studio.';}));
 
@@ -460,7 +555,7 @@ async function feed(){
    last=m.id;
    if(!m.role)return s+`<p class="pending">${esc(m.status)} · ${when(m.due)}</p>`;
    return s+`<div class="response ${['running','queued'].includes(m.state)?'pending':''}">${icon(m.role,m.state==='running'?'thinking':'idle')}<div><b>${esc(roles[m.role].name)}</b><small>${when(m.due)}</small><div class="reply">${esc(m.result||(m.state==='running'?'Thinking…':m.state)).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>')}</div>${m.state==='done'?button('Save to library','export',m.job):''}</div></div>`;
- }))||`<div class="welcome">${icon(roles[room]?room:'sam')}<h2>${roles[room]?'Hey, I’m '+esc(roles[room].name)+'.':esc(S.rooms.find(r=>r.id===room).name)}</h2><p>${roles[room]?esc(roles[room].task):'Send a message to start collaborating.'}</p></div>`;
+ }))||`<div class="welcome">${icon(roles[room]?room:'sam')}<h2>${roles[room]?'Hey, I’m '+esc(roles[room].name)+'.':esc(S.rooms.find(r=>r.id===room).name)}</h2><p>${roles[room]?esc(roles[room].task)+'<br><small>'+esc(Object.keys(roles[room].workflows||{}).map(workflowTitle).join(' · '))+'</small>' :'Send a message to start collaborating.'}</p></div>`;
  document.querySelectorAll('.roomtitle samros-agent').forEach(a=>a.setAttribute('state',el.querySelector('.pending')?'thinking':'idle'));
  if(end)el.scrollTop=el.scrollHeight;
 }

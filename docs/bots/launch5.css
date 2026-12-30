@@ -49,3 +49,6 @@ footer{border-top:1px solid var(--edge);margin:55px auto 0;flex-wrap:wrap;paddin
 .hero .aurora{bottom:-240px;mask-image:linear-gradient(to bottom,transparent 0%,#000 17%,#000 calc(100% - 292px),rgba(0,0,0,.93) calc(100% - 248px),rgba(0,0,0,.58) calc(100% - 181px),rgba(0,0,0,.22) calc(100% - 105px),rgba(0,0,0,.045) calc(100% - 40px),transparent 100%);background:radial-gradient(ellipse at 50% calc(100% - 200px),#723fff4a,transparent 62%)}
 .hero .arc{top:calc(86% - 206.4px)}
 @media(max-width:650px){.hero .arc{top:calc(88% - 211.2px)}}
+
+#crew-skills{max-width:42ch;margin:0 auto 18px;font-size:.9rem;line-height:1.55;overflow-wrap:anywhere}
+.block>.kit-note{margin-top:24px}.kit-note a{color:var(--iris);text-decoration:underline}

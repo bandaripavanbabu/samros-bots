@@ -27,6 +27,7 @@ for key,old in names.items():
             if 'references' not in p.parts:
                 p.write_text(p.read_text().replace('samros-'+old,'samros-'+key).replace(old.title(),key.title()))
 for key,(group,title,task,method) in special.items():
+    if key in roles: continue
     roles[key]=dict(name=key.title(),category=group,title=title,task=task,method=method,guides=[],contract='sr-'+key)
     folder=kit/'agents'/key
     for prefix in ('sr-','samros-'):
@@ -40,8 +41,22 @@ for other in ['desk','ledger','relay','cover']:
         (kit/'extensions').mkdir(exist_ok=True)
         p.rename(kit/'extensions'/other)
 roles={k:roles[k] for k in order}
+for key,role in roles.items():
+    folder=kit/'agents'/key
+    flows=role.get('workflows',{})
+    for name in flows:
+        assert (folder/'references'/(name+'.md')).is_file()
+        if name not in role['guides']:
+            role['guides'].append(name)
+    draft=folder/'skills'/('samros-'+key)/'SKILL.md'
+    marker='\n\n## Crew workflows\n'
+    notes='\n'.join('- '+name+' — '+note for name,note in flows.items())
+    draft.write_text(draft.read_text().split(marker)[0].rstrip()+marker+notes+'\n')
 (kit/'roles.json').write_text(json.dumps(roles,indent=2))
 (out/'roles.json').write_bytes((kit/'roles.json').read_bytes())
+launch=out/'launch5.js'
+js=launch.read_text()
+launch.write_text(js[:js.index('const roles=')]+ 'const roles='+json.dumps(roles,indent=2)+js[js.index(';\nconst logos='):])
 for k in [*names.values(),'desk','ledger','relay','cover']:
     (out/(k+'.zip')).unlink(missing_ok=True)
 common=[kit/k for k in ('LICENSE','README.md','run.py')]
@@ -54,5 +69,9 @@ from connectors import call
 catalog=call({'op':'bundled'})['entries']
 for p in sorted((kit/'agents').glob('*/references/*.md')):
     if p.stem not in {e['name'] for e in catalog}:
-        catalog.append({'name':p.stem,'body':p.read_text()[:30000]})
+        entry={'name':p.stem,'body':p.read_text()[:30000]}
+        license_file=p.with_suffix('.LICENSE.txt')
+        if license_file.is_file():
+            entry['license']=license_file.read_text()
+        catalog.append(entry)
 (out/'catalog.json').write_text(json.dumps(catalog))
